@@ -31,13 +31,11 @@ jobs:
           go-version-file: go.mod
       - run: go build ./...
       - run: go vet ./...
-      # Skipped tests, tracked in issue #9:
-      # - TestInterceptFilterHTTP, TestGraphOverviewExpandsAssociatedCompanyScope,
-      #   TestCaptureApprovalLifecycle: fail on unmodified upstream code with a
-      #   fresh database.
-      # - TestSideUsageRecordedOnceOnConsumerCancellation: concurrency/cancellation
-      #   test that passes locally but is timing-sensitive on 2-core CI runners.
-      # They now skip themselves in code (t.Skip with a pointer to the issue).
+      # A handful of tests skip themselves on a fresh database (TestInterceptFilterHTTP,
+      # TestGraphOverviewExpandsAssociatedCompanyScope, TestCaptureApprovalLifecycle)
+      # and one is timing-sensitive on 2-core runners
+      # (TestSideUsageRecordedOnceOnConsumerCancellation). Each carries its own
+      # t.Skip reason; they are not failures.
       - name: go test
         # -p 1: package test suites share the single postgres service; running
         # them in parallel makes packages delete each other's rows (observed

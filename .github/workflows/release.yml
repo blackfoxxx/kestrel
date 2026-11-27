@@ -87,6 +87,18 @@ jobs:
           pattern: pkg-*
           merge-multiple: true
           path: dist
+      - name: Add stable asset names for the installer
+        # The installer fetches releases/latest/download/kestrel-<os>-<arch>.zip,
+        # which cannot contain the version. Keep the versioned archives and add
+        # an alias next to each one.
+        working-directory: dist
+        run: |
+          set -eu
+          for archive in *.zip; do
+            stable="$(printf '%s\n' "$archive" | sed -E 's/^kestrel-.*-([a-z]+)-([a-z0-9]+)\.zip$/kestrel-\1-\2.zip/')"
+            if [ "$stable" != "$archive" ]; then cp "$archive" "$stable"; fi
+          done
+          ls -l
       - name: Generate checksums
         working-directory: dist
         run: sha256sum *.zip > SHA256SUMS

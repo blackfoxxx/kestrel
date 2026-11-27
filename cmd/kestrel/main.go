@@ -27,19 +27,18 @@ import (
 // -ldflags "-X main.version=<tag>". Defaults to "dev" for local builds.
 var version = "dev"
 
+// banner is the startup header. It carries the visible brand only — the ASCII
+// art that used to sit here spelled a downstream fork's name, which is not
+// part of this build. Renaming the platform changes this line like any other
+// brand text.
 const banner = `
-  ______ _ _                        __  __ _
- |  ____| (_)                      |  \/  | |
- | |__  | |_ _ __   ___ _ __ ______| \  / | |
- |  __| | | | '_ \ / _ \ '__|______| |\/| | |
- | |    | | | | | |  __/ |         | |  | | |
- |_|    |_|_|_| |_|\___|_|         |_|  |_|_|
+  CHIMERA
+  agentic penetration-testing platform
 `
 
 // printBanner writes the startup banner + version/runtime info to stdout.
 func printBanner(addr string) {
 	fmt.Print(banner)
-	fmt.Println("  AI autonomous penetration testing system")
 	fmt.Printf("  version %s  ·  %s/%s  ·  %s  ·  listening on %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
 }

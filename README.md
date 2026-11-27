@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="logo-banner.png" width="360" alt="logo">
+<img src="logo.png" width="150" alt="logo">
 
 # Agentic penetration-testing platform
 
@@ -20,39 +20,18 @@ Go · Next.js · PostgreSQL · AGPL-3.0
 
 ---
 
-## Screenshots
+## Screens
 
+The UI is a single-page console: an overview dashboard (running tasks, exploration
+findings, token usage, live activity), the task workspace with its execution,
+exploration-graph, findings, assets, leaks and traffic tabs, the asset and
+coverage graphs, the intranet/topology view, and the system pages for LLM
+profiles, agents, MCP servers, skills, tools, interception rules, approvals,
+logs and settings.
 
-| Dashboard (overview / token usage / activity stream) | Task list |
-| :---: | :---: |
-| ![Dashboard](screenshots/dashboard.png) | ![Tasks](screenshots/tasks.png) |
-
-| Task · execution (sessions / tool calls) | Exploration graph |
-| :---: | :---: |
-| ![Execution](screenshots/sessions.png) | ![Exploration graph](screenshots/graph.png) |
-
-| Findings | Assets |
-| :---: | :---: |
-| ![Findings](screenshots/findings.png) | ![Assets](screenshots/assets.png) |
-
-| Asset coverage graph (force-directed layout · tested highlights · node collapse/expand) |
-| :---: |
-| ![Asset coverage graph](screenshots/assets_test.png) |
-
-| Traffic recording | Human-in-the-loop chat |
-| :---: | :---: |
-| ![Traffic](screenshots/traffic.png) | ![Chat](screenshots/chat.png) |
-
-| Agent management | LLM configuration |
-| :---: | :---: |
-| ![Agent](screenshots/agents.png) | ![LLM](screenshots/llm.png) |
-
-| Interception approvals | Backend logs |
-| :---: | :---: |
-| ![Interception](screenshots/intercept.png) | ![Logs](screenshots/logs.png) |
-
-
----
+There is no screenshot gallery in this repository on purpose — the images have
+to be yours. Run the platform, take a few, and drop them into `docs/` (which is
+git-ignored by default) or a `screenshots/` directory you add.
 
 ## Approval record details
 
@@ -83,81 +62,84 @@ Sync asset data directly from a **ScopeSentry** instance (MCP integration), avoi
 
 > Requires a **PostgreSQL** database; exploration requires an **LLM** (`ANTHROPIC_API_KEY` or `OPENAI_API_KEY`, which can also be configured in the UI).
 
-### Option 1: one-click install script (recommended)
+### Option 1: one command (recommended)
 
 ```bash
-git clone <your-repository-url> kestrel
+curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | bash
+```
+
+`OWNER/REPO` is the repository you publish this to. The script does not need a
+checkout: it clones the source into `./kestrel` (or `--dir`), writes `.env`, and
+brings the stack up. Pass the repository explicitly if the default has not been
+set in `install.sh`:
+
+```bash
+curl -fsSL .../install.sh | bash -s -- --repo your-user/your-repo
+```
+
+Options: `--method docker|release|local`, `--dir PATH`, `--version vX.Y.Z`,
+`-y` for unattended runs. `--method release` skips building entirely and
+downloads the prebuilt binary for this OS/arch from the latest release.
+
+What the two main methods do:
+
+- **docker** (default): detect or install Docker → generate a random Postgres
+  password into `.env` → `docker compose up -d --build`. The image is built from
+  the cloned source, so no toolchain is needed on the host beyond Docker.
+- **local**: choose a database (existing, or start a Postgres container) →
+  generate `config.json` → `npm` builds the frontend → `go` builds the embedded
+  single binary → runs it in the foreground.
+
+Once installed, open **http://localhost:8787** (first visit goes to `/setup`).
+`/setup` asks for a one-time setup token: while no password is set, the backend
+prints it at startup (`docker compose logs server | grep "Setup token"`, or the
+terminal running `./start.sh`).
+
+The UI binds `127.0.0.1` by default. To reach it from another machine — or from
+Windows when the platform runs inside WSL — set `KESTREL_BIND_ADDR=0.0.0.0` in
+`.env` (the setup token still protects the first-run claim), or keep loopback and
+use a reverse proxy or an SSH tunnel.
+
+### Option 2: from a checkout
+
+```bash
+git clone https://github.com/OWNER/REPO.git kestrel
 cd kestrel
-./install.sh
+./install.sh                 # asks: docker / release / local
 ```
 
-The script will: detect / auto-install Docker → then let you choose **① all-Docker** or **② local build and run**:
-
-- **① All-Docker**: enter a Postgres password (press Enter for a random one) → auto-writes `.env` → `docker compose up -d --build` (the image is built from this checkout).
-- **② Local run**: choose a database (connect to an existing one / start one with Docker) → generates `config.json` → `go` builds the embedded single binary → starts.
-
-Once installed, open **http://localhost:8787** (on first entry, `/setup` sets the admin password).
-`/setup` asks for a one-time setup token: while no password is set, the backend prints it at startup in its log (`docker compose logs server | grep "Setup token"`, or the terminal running `./start.sh`).
-
-The web UI is published on `127.0.0.1` by default. To reach it from another machine, or from Windows when the platform runs inside WSL, set `KESTREL_BIND_ADDR=0.0.0.0` in `.env` (the setup token still protects the first-run claim), or keep loopback and use a reverse proxy or an SSH tunnel.
-
-### Restarting without destroying work
-
-A restart sends `SIGTERM`, and the backend answers it with a drain: it stops
-claiming intents, stops planning, refuses new chat turns, and waits up to
-`KESTREL_SHUTDOWN_DRAIN` (default `90s`, `0` = cancel immediately) for the runs in
-flight to reach their persistence points. `docker-compose.yml` sets
-`stop_grace_period: 120s` so Docker does not `SIGKILL` the process mid-drain.
-
-A 90-second window covers a worker turn or a short chat turn — not a long
-main-agent conversation, which can run for an hour. Use the guard rather than
-racing it:
+Everything the piped installer does also works here, and `docker compose` can be
+driven by hand:
 
 ```bash
-scripts/redeploy.sh --check      # what is running: intents in flight, chat turns
-scripts/redeploy.sh              # build + restart, refuses while a chat turn runs
-scripts/redeploy.sh --wait 600   # wait up to 10 min for the chat to finish
-scripts/redeploy.sh --pause      # pause tasks, drain in-flight intents, restart, resume
-scripts/redeploy.sh --force      # cancel the chat deliberately
+cp .env.example .env         # set POSTGRES_PASSWORD (and optionally a key)
+docker compose up -d --build
 ```
 
-It reads the token from `CHIMERA_TOKEN` or `~/.config/chimera/token`, and the
-base URL from `CHIMERA_URL` (default `http://127.0.0.1:8787`). The live check is
-`GET /api/tasks/{id}/chat/status` — the Postgres transcript tables do not tell you
-whether a turn is running.
+> There is no published container image to pull: the image is built locally from
+> this checkout.
 
-### Option 2: Docker Compose (manual)
+The image already includes common tooling (ripgrep/curl/vim/npm/nmap…); `./skills`
+and `./data` are bind-mounted so they survive a container rebuild.
 
-```bash
-git clone <your-repository-url> kestrel
-cd kestrel
-cp .env.example .env          # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
-# build the single binary first (frontend, then go build -tags embedui), see the Dockerfile header
-docker compose up -d --build  # builds the server image from this checkout + starts postgres
-# → http://localhost:8787
-```
+### Option 3: prebuilt binary from a release
 
-> The image is built locally. There is no published image to pull: the previous
-> default pointed at a third-party namespace that no longer hosts this project.
-
-The image already includes common tools (ripgrep/curl/vim/npm/nmap…); `./skills` and `./data` are persisted via bind mounts.
-
-For remote MCP, you can choose `http` (Streamable HTTP) or `sse` (legacy SSE) in system settings.
-Legacy SSE servers usually establish the event stream with `GET /sse`, then receive JSON-RPC requests via the
-`/message?sessionId=...` returned by the server; when configuring, set the URL to `/sse` and the request header as
-`Authorization=Bearer <token>`.
-
-### Option 3: download prebuilt binaries (Releases)
-
-Build the archives with `./build.sh` (see below); after extracting you get `kestrel` + `start.sh` (`start.bat` on Windows) + `skills/` + `config.example.json`:
+Every tagged release publishes `kestrel-<version>-<os>-<arch>.zip` plus three
+stable aliases (`kestrel-linux-amd64.zip`, `kestrel-linux-arm64.zip`,
+`kestrel-windows-amd64.zip`, …) that the installer uses. Unpacking gives
+`kestrel` + `start.sh` (`start.bat` on Windows) + `skills/` + `config.example.json`:
 
 ```bash
+curl -fLO https://github.com/OWNER/REPO/releases/latest/download/kestrel-linux-amd64.zip
+unzip kestrel-linux-amd64.zip && cd kestrel-*/
 cp config.example.json config.json   # fill in the database connection
 ./start.sh                           # → http://localhost:8787
 ```
 
-> Please start with `start.sh` / `start.bat` instead of running `./kestrel` directly. It is a daemon script: if the process crashes, it restarts it after a backoff.
-> To keep it running in the background: `nohup ./start.sh >kestrel.log 2>&1 &`.
+> Start with `start.sh` / `start.bat` rather than `./kestrel`. It is a supervisor:
+> if the process crashes it restarts it after a backoff, and the in-page
+> one-click update relies on it. Background it with
+> `nohup ./start.sh >kestrel.log 2>&1 &`.
 
 ### Option 4: build the single binary from source
 
@@ -547,7 +529,7 @@ Your data is not affected: `./data`, the `pgdata` volume and `./skills` are not 
 ### Option 1: one-click update script
 
 ```bash
-cd APP
+cd kestrel
 ./update.sh
 ```
 
@@ -559,7 +541,7 @@ The script first optionally `git pull`s the latest code, then lets you choose **
 ### Option 2: Docker Compose (manual)
 
 ```bash
-cd APP
+cd kestrel
 git pull                       # update compose / scripts
 docker compose build server  # rebuild the image from this checkout
 docker compose up -d server  # recreate the container → schema migrates automatically
@@ -908,6 +890,48 @@ go test ./...                              # needs KESTREL_PG_DSN=<postgres dsn>
 Binary files (images, compiled shells, archives) are skipped by design: if one
 embeds the old name it has to be regenerated, not patched. `screenshots/` and
 `web/media/` show the old UI, so regenerate them after branding.
+
+## Publishing this repository
+
+The tree is ready to push as-is; nothing points at a host that does not exist.
+Three placeholders have to become yours, once:
+
+| Placeholder | Where |
+|---|---|
+| `OWNER/REPO` | `install.sh` (`KESTREL_REPO` default) and the install/update commands in this README |
+| `CHIMERA` | the visible brand: page title, logo alt text, login user name, copyright line |
+| `kestrel` | the internal identity (module, binary, cookie, env prefix); optional, see below |
+
+```bash
+# 1. one-time: set the repository the installer should clone
+sed -i 's|^KESTREL_REPO=.*|KESTREL_REPO="your-user/your-repo"|' install.sh
+
+# 2. one-time: brand it (see "Renaming the platform")
+./scripts/rebrand.py --from chimera --to yourbrand --prefix-from CHIMERA --prefix-to YOURBRAND
+./scripts/brand-assets.py --text YOURBRAND      # regenerate the placeholder logo
+
+# 3. rebuild what embeds the UI, then commit
+rm -rf web/out server/webui/dist
+npm --prefix web run build:static && ./build.sh
+git add -A && git commit -m "branding"
+
+# 4. push
+git remote add origin git@github.com:your-user/your-repo.git
+git push -u origin main
+
+# 5. cut a release (the workflow builds and uploads the archives)
+git tag v1.0.0 && git push origin v1.0.0
+```
+
+After step 5 the one-line install works:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/your-user/your-repo/main/install.sh | bash
+```
+
+Repo settings worth setting by hand: a description and topics
+(`pentest`, `ai-agents`, `security-automation`, `golang`, `nextjs`), and private
+vulnerability reporting under **Settings → Security**.
 
 ## References
 

@@ -108,8 +108,7 @@ RUN set -eux; \
 
 # Mullvad egress stack (optional feature, always installed so it works out of the box):
 #   sing-box  = the local router that applies per-target rules (:7890) and the
-#               force-VPN listener the browser uses (:7891). Same binary/version as
-#               the reference setup in ~/sentinel-vpn.
+#               force-VPN listener the browser uses (:7891).
 #   docker    = the CLI only. The daemon is the host's, reached through the socket
 #               the compose file mounts; without the socket the VPN card degrades to
 #               read-only status instead of failing.
