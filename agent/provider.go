@@ -199,12 +199,12 @@ func compactionConfig(windowTokens int) *compaction.Config {
 //
 //	KESTREL_LLM_PROVIDER = anthropic|openai|openai-responses|ollama,
 //	                       or a gateway preset id from presets.go
-//	                       (openrouter|deepseek|orca|norefusal|…) — default: inferred from keys
+//	                       (openrouter|deepseek|orca|refuseless|…) — default: inferred from keys
 //	KESTREL_LLM_MODEL    = model id        (default: per provider/preset)
 //	KESTREL_LLM_BASE_URL = endpoint        (optional; overrides the preset, ollama defaults to localhost:11434/v1)
 //	KESTREL_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
 //	ANTHROPIC_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY /
-//	DEEPSEEK_API_KEY / ORCAROUTER_API_KEY / NOREFUSAL_API_KEY  = credentials (unused for ollama)
+//	DEEPSEEK_API_KEY / ORCAROUTER_API_KEY / REFUSELESS_API_KEY = credentials (unused for ollama)
 func FromEnv() (Config, bool) {
 	// Case- and space-insensitive: "Ollama" used to miss every case below and
 	// fall through to anthropic, sending ANTHROPIC_API_KEY to the Ollama base URL.
@@ -272,7 +272,7 @@ func FromEnv() (Config, bool) {
 			c.Model = "claude-opus-4-8"
 		}
 	default:
-		// A gateway preset (openrouter, deepseek, orca, norefusal, …) brings its
+		// A gateway preset (openrouter, deepseek, orca, refuseless, …) brings its
 		// own wire format, base URL, default model and key variables. An unknown
 		// name keeps the historical Anthropic fallback so a typo still boots.
 		if p, ok := ProviderPresetByID(prov); ok {

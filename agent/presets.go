@@ -82,14 +82,14 @@ var providerPresets = []ProviderPreset{
 		DocsURL: "https://docs.orcarouter.ai",
 	},
 	{
-		ID:      "norefusal",
-		Label:   "norefusal.ai (refusal-free)",
+		ID:      "refuseless",
+		Label:   "Refuseless",
 		Format:  "openai",
-		BaseURL: "https://api.norefusal.ai/v1",
-		Models:  []string{"qwen3.8-flash-next"},
-		KeyEnv:  []string{"NOREFUSAL_API_KEY", "REFUSAL_FREE_API_KEY"},
-		Note:    "Refusal-free gateway for vetted offensive-security operators (KYC on sign-up). A cold pod bills a spin-up fee; prompts are not written to disk.",
-		DocsURL: "https://norefusal.ai",
+		BaseURL: "https://api.refuseless.com/v1",
+		Models:  []string{"glm-5.3-abliterated", "deepseek-v4.1-flash-abliterated", "minimax-m3.1-flash"},
+		KeyEnv:  []string{"REFUSELESS_API_KEY"},
+		Note:    "Hosted abliterated open weights (refusal behaviour removed from the weights, not prompted away). The same host also answers the Anthropic Messages API at /v1/messages.",
+		DocsURL: "https://docs.refuseless.com",
 	},
 	{
 		ID:      "ollama",
@@ -118,17 +118,16 @@ func ProviderPresets() []ProviderPreset {
 // ids we use, and a typo in KESTREL_LLM_PROVIDER used to fall through to
 // Anthropic silently — which shipped ANTHROPIC_API_KEY to a foreign base URL.
 var presetAliases = map[string]string{
-	"claude":          "anthropic",
-	"orcarouter":      "orca",
-	"orca-router":     "orca",
-	"open-router":     "openrouter",
-	"deep-seek":       "deepseek",
-	"norefusal.ai":    "norefusal",
-	"refusal-free":    "norefusal",
-	"refusal_free":    "norefusal",
-	"refusal-free-ai": "norefusal",
-	"refuesless":      "norefusal", // the spelling this was requested with
-	"local":           "ollama",
+	"claude":        "anthropic",
+	"orcarouter":    "orca",
+	"orca-router":   "orca",
+	"open-router":   "openrouter",
+	"deep-seek":     "deepseek",
+	"refuesless":    "refuseless", // the spelling this was requested with
+	"refuseless.ai": "refuseless",
+	"refusal-free":  "refuseless",
+	"refusal_free":  "refuseless",
+	"local":         "ollama",
 }
 
 // ProviderPresetByID looks a preset up by id or alias, case-insensitively.

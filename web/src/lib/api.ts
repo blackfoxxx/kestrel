@@ -1037,7 +1037,7 @@ export const api = {
       session_header_key,
     }),
   llmProfiles: () => get<{ profiles: LLMProfile[] }>("/llm/profiles").then((r) => arr(r.profiles)),
-  // Gateway presets (OpenRouter, DeepSeek, OrcaRouter, norefusal.ai, …). Optional by
+  // Gateway presets (OpenRouter, DeepSeek, OrcaRouter, Refuseless, …). Optional by
   // design: if the call fails the add-profile form simply shows no preset row.
   llmPresets: () => get<{ presets: LLMProviderPreset[] }>("/llm/presets").then((r) => arr(r.presets)),
   saveLLMProfile: (p: {

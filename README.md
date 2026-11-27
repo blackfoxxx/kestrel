@@ -162,7 +162,7 @@ Sync asset data directly from a **ScopeSentry** instance (MCP integration), avoi
 
 > Requires a **PostgreSQL** database; exploration requires an **LLM** — set one key
 > (`ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `OPENROUTER_API_KEY`, `DEEPSEEK_API_KEY`,
-> `ORCAROUTER_API_KEY`, `NOREFUSAL_API_KEY`, …) or configure a profile in the UI.
+> `ORCAROUTER_API_KEY`, `REFUSELESS_API_KEY`, …) or configure a profile in the UI.
 > See [LLM providers](#llm-providers) for the built-in presets.
 
 ### Option 1: one command (recommended)
@@ -295,7 +295,7 @@ lists them as one-click fills (it reads the same table from
 | DeepSeek | `deepseek` | Chat Completions | `https://api.deepseek.com/v1` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
 | OpenRouter | `openrouter` | Chat Completions | `https://openrouter.ai/api/v1` | `openrouter/auto` | `OPENROUTER_API_KEY` |
 | OrcaRouter | `orca` (`orcarouter`) | Chat Completions | `https://api.orcarouter.ai/v1` | `orcarouter/auto` | `ORCAROUTER_API_KEY` |
-| norefusal.ai (refusal-free) | `norefusal` | Chat Completions | `https://api.norefusal.ai/v1` | `qwen3.8-flash-next` | `NOREFUSAL_API_KEY` |
+| Refuseless | `refuseless` | Chat Completions | `https://api.refuseless.com/v1` | `glm-5.3-abliterated` | `REFUSELESS_API_KEY` |
 | Ollama (local) | `ollama` | Chat Completions | `http://127.0.0.1:11434/v1` | `llama3.2` | none (keyless) |
 
 ![Provider presets in the add-profile drawer](screenshots/llm-presets.png)
@@ -313,8 +313,8 @@ export KESTREL_LLM_MODEL=deepseek-reasoner             # optional
 # OrcaRouter: adaptive routing across models
 export KESTREL_LLM_PROVIDER=orca ORCAROUTER_API_KEY=...
 
-# norefusal.ai: refusal-free inference for vetted offensive-security operators
-export KESTREL_LLM_PROVIDER=norefusal NOREFUSAL_API_KEY=nr_live_...
+# Refuseless: hosted abliterated open weights (no refusal behaviour in the weights)
+export KESTREL_LLM_PROVIDER=refuseless REFUSELESS_API_KEY=...
 ```
 
 Notes that matter in practice:
@@ -325,9 +325,14 @@ Notes that matter in practice:
   always overrides a preset.
 - **Key inference.** With no `KESTREL_LLM_PROVIDER` set, a lone
   `OPENROUTER_API_KEY` / `DEEPSEEK_API_KEY` / `ORCAROUTER_API_KEY` /
-  `NOREFUSAL_API_KEY` selects that provider (and its base URL and default
+  `REFUSELESS_API_KEY` selects that provider (and its base URL and default
   model). `ANTHROPIC_API_KEY` and `OPENAI_API_KEY` win over the gateways when
   both are present.
+- **Refuseless** answers the OpenAI wire protocol at
+  `https://api.refuseless.com/v1` and the Anthropic Messages API on the same
+  host (`https://api.refuseless.com` with format `anthropic`), so either profile
+  format works. `GET /v1/models` is public, and the Model field's refresh
+  button loads the current lineup with your key.
 - **Per-provider tuning** lives on the LLM page and in the profile API: rate
   limits, context window (compaction), output cap and its field name, thinking
   switch/effort, per-profile proxy, session header, cost prices, and retry
@@ -337,12 +342,14 @@ Notes that matter in practice:
   accurate as what you enter. LLM traffic does **not** pass through the Mullvad
   egress used for scanning unless you set that profile's proxy — provider APIs
   see your real IP by default.
-- **Vetting.** OrcaRouter's cyber-tier models and norefusal.ai require business
-  or certification verification on sign-up; their general endpoints do not.
+- **Vetting and policy.** OrcaRouter's cyber-tier models require business
+  verification. Refuseless sells abliterated weights, so refusal is gone at the
+  model level — that is a licence to be careful, not a substitute for scope.
   The platform sends whatever you configure — read each provider's data-retention
   terms before pointing it at client data.
 - Aliases are accepted (`orcarouter`, `open-router`, `refusal-free`, `claude`,
-  `local`), so a misspelling in the docs rarely strands a config.
+  `local`, and `refuesless` for the one-letter typo), so a misspelling in the
+  docs rarely strands a config.
 
 ---
 
@@ -758,7 +765,7 @@ CGO_ENABLED=0 go build -tags embedui -o kestrel ./cmd/kestrel
 }
 ```
 
-**LLM**: `export ANTHROPIC_API_KEY=sk-...`, or any provider from [LLM providers](#llm-providers) (`openrouter`, `deepseek`, `orca`, `norefusal`, `openai`, `ollama`, …). Everything can also be done on the UI's "LLM Configuration" page, including a keyless local Ollama server.
+**LLM**: `export ANTHROPIC_API_KEY=sk-...`, or any provider from [LLM providers](#llm-providers) (`openrouter`, `deepseek`, `orca`, `refuseless`, `openai`, `ollama`, …). Everything can also be done on the UI's "LLM Configuration" page, including a keyless local Ollama server.
 Optional: `KESTREL_LLM_PROVIDER` / `KESTREL_LLM_MODEL` / `KESTREL_LLM_BASE_URL` / `KESTREL_LLM_PROXY` / `KESTREL_LLM_STREAM`.
 
 **Concurrency**: the number of work agents per task is configured in "System Settings" (default 3).

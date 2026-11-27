@@ -17,7 +17,7 @@ func clearLLMEnv(t *testing.T) {
 		"ANTHROPIC_API_KEY", "OPENAI_API_KEY",
 		"OPENROUTER_API_KEY", "DEEPSEEK_API_KEY",
 		"ORCAROUTER_API_KEY", "ORCA_API_KEY",
-		"NOREFUSAL_API_KEY", "REFUSAL_FREE_API_KEY",
+		"REFUSELESS_API_KEY",
 	} {
 		t.Setenv(k, "")
 	}
@@ -39,8 +39,8 @@ func TestFromEnvGatewayPresets(t *testing.T) {
 		{"deepseek", "DEEPSEEK_API_KEY", "sk-ds-1", llm.FormatOpenAI, "https://api.deepseek.com/v1", "deepseek-chat"},
 		{"orca", "ORCAROUTER_API_KEY", "orca-1", llm.FormatOpenAI, "https://api.orcarouter.ai/v1", "orcarouter/auto"},
 		{"orcarouter", "ORCA_API_KEY", "orca-2", llm.FormatOpenAI, "https://api.orcarouter.ai/v1", "orcarouter/auto"},
-		{"norefusal", "NOREFUSAL_API_KEY", "nr_live_1", llm.FormatOpenAI, "https://api.norefusal.ai/v1", "qwen3.8-flash-next"},
-		{"refuesless", "NOREFUSAL_API_KEY", "nr_live_1", llm.FormatOpenAI, "https://api.norefusal.ai/v1", "qwen3.8-flash-next"},
+		{"refuseless", "REFUSELESS_API_KEY", "rl-1", llm.FormatOpenAI, "https://api.refuseless.com/v1", "glm-5.3-abliterated"},
+		{"refuesless", "REFUSELESS_API_KEY", "rl-1", llm.FormatOpenAI, "https://api.refuseless.com/v1", "glm-5.3-abliterated"},
 	}
 	for _, tc := range cases {
 		clearLLMEnv(t)
@@ -110,15 +110,15 @@ func TestFromEnvGatewayWithoutKeyIsUnusable(t *testing.T) {
 // 拼写别名(站点上的名字、常见写法)都要能解析到同一份预设。
 func TestProviderPresetByIDAliases(t *testing.T) {
 	cases := map[string]string{
-		"orcarouter":   "orca",
-		"Orca-Router":  "orca",
-		"open-router":  "openrouter",
-		"OpenRouter":   "openrouter",
-		"refusal_free": "norefusal",
-		"refusal-free": "norefusal",
-		"norefusal.ai": "norefusal",
-		"claude":       "anthropic",
-		"local":        "ollama",
+		"orcarouter":    "orca",
+		"Orca-Router":   "orca",
+		"open-router":   "openrouter",
+		"OpenRouter":    "openrouter",
+		"refusal_free":  "refuseless",
+		"refusal-free":  "refuseless",
+		"refuseless.ai": "refuseless",
+		"claude":        "anthropic",
+		"local":         "ollama",
 	}
 	for in, want := range cases {
 		p, ok := ProviderPresetByID(in)

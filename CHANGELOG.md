@@ -13,7 +13,7 @@ over, is in [COMPARISON.md](COMPARISON.md).
 ### Added
 
 - **Provider presets for hosted LLM gateways.** OpenRouter, DeepSeek,
-  OrcaRouter and norefusal.ai (refusal-free) join Anthropic, OpenAI and Ollama
+  OrcaRouter and Refuseless join Anthropic, OpenAI and Ollama
   as defaults: one env var plus a key (`KESTREL_LLM_PROVIDER=openrouter`,
   `OPENROUTER_API_KEY=…`) and the format, base URL and starting model come from
   one table (`agent/presets.go`). A lone gateway key is inferred when the

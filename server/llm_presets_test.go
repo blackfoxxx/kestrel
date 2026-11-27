@@ -34,7 +34,7 @@ func TestLLMPresetsEndpoint(t *testing.T) {
 	for _, p := range body.Presets {
 		byID[p.ID] = p
 	}
-	for _, want := range []string{"openrouter", "deepseek", "orca", "norefusal", "ollama"} {
+	for _, want := range []string{"openrouter", "deepseek", "orca", "refuseless", "ollama"} {
 		p, ok := byID[want]
 		if !ok {
 			t.Fatalf("preset %q missing from the response", want)

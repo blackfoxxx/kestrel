@@ -214,7 +214,7 @@ approach. This build puts brakes and recovery around the loop.
   volumes `kestrel_pgdata`, VPN container `kestrel-vpn`, systemd unit
   `kestrel.service` — none of it collides with an existing installation.
 - **Provider presets** (new): OpenRouter, DeepSeek, OrcaRouter and
-  norefusal.ai join Anthropic, OpenAI and Ollama as first-class defaults, with
+  Refuseless join Anthropic, OpenAI and Ollama as first-class defaults, with
   base URL, starting model and key variable in one table
   (`agent/presets.go`). `KESTREL_LLM_PROVIDER=openrouter` plus
   `OPENROUTER_API_KEY` is enough, a lone gateway key is inferred when the
