@@ -83,6 +83,19 @@ if [ -n "$SCRIPT_DIR" ] && [ -f "$SCRIPT_DIR/go.mod" ] && [ -f "$SCRIPT_DIR/dock
   ROOT="$SCRIPT_DIR"
 fi
 
+# When this script runs from a checkout, the repository is already known: read
+# it from origin so `./install.sh` needs no arguments after a plain git clone.
+detect_repo(){
+  [ "$KESTREL_REPO" = "OWNER/REPO" ] || return 0
+  [ -n "$ROOT" ] && [ -d "$ROOT/.git" ] || return 0
+  local url
+  url="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
+  [ -n "$url" ] || return 0
+  KESTREL_REPO="$url"
+  info "repository detected from origin: $KESTREL_REPO"
+}
+detect_repo
+
 need_repo(){
   case "$KESTREL_REPO" in
     ""|"OWNER/REPO"|*"<"*|*">"*)
