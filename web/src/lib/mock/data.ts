@@ -22,6 +22,7 @@ import type {
   InterceptRule,
   LLMPoolStatus,
   LLMProfile,
+  LLMProviderPreset,
   LLMTask,
   MCPServer,
   MCPTool,
@@ -3042,6 +3043,71 @@ export const llmProfiles: LLMProfile[] = [
     // openai format + reasoning models: the limit goes through max_completion_tokens.
     max_tokens: 8192,
     max_tokens_field: "max_completion_tokens",
+  },
+];
+
+// Provider presets the "add profile" drawer offers (mirrors agent/presets.go,
+// which the real backend serves from GET /api/llm/presets).
+export const llmPresets: LLMProviderPreset[] = [
+  {
+    id: "anthropic",
+    label: "Anthropic",
+    format: "anthropic",
+    base_url: "https://api.anthropic.com",
+    models: ["claude-opus-4-8", "claude-sonnet-4-5"],
+    key_env: ["ANTHROPIC_API_KEY"],
+    docs_url: "https://docs.anthropic.com/en/api/getting-started",
+  },
+  {
+    id: "openai",
+    label: "OpenAI",
+    format: "openai",
+    base_url: "https://api.openai.com/v1",
+    models: ["gpt-4o"],
+    key_env: ["OPENAI_API_KEY"],
+  },
+  {
+    id: "deepseek",
+    label: "DeepSeek",
+    format: "openai",
+    base_url: "https://api.deepseek.com/v1",
+    models: ["deepseek-chat", "deepseek-reasoner"],
+    key_env: ["DEEPSEEK_API_KEY"],
+    note: "Native API, OpenAI wire format.",
+  },
+  {
+    id: "openrouter",
+    label: "OpenRouter",
+    format: "openai",
+    base_url: "https://openrouter.ai/api/v1",
+    models: ["anthropic/claude-sonnet-4.5", "openai/gpt-5"],
+    key_env: ["OPENROUTER_API_KEY"],
+    note: "One key across hundreds of models, with per-request routing.",
+  },
+  {
+    id: "orca",
+    label: "OrcaRouter",
+    format: "openai",
+    base_url: "https://api.orcarouter.ai/v1",
+    models: ["orcarouter/auto"],
+    key_env: ["ORCAROUTER_API_KEY"],
+    note: "Adaptive router: grades each prompt, then forwards it with failover.",
+  },
+  {
+    id: "norefusal",
+    label: "norefusal.ai (refusal-free)",
+    format: "openai",
+    base_url: "https://api.norefusal.ai/v1",
+    models: ["qwen3.8-flash-next"],
+    key_env: ["NOREFUSAL_API_KEY"],
+    note: "Refusal-free gateway for vetted offensive-security operators.",
+  },
+  {
+    id: "ollama",
+    label: "Ollama (local, no key)",
+    format: "ollama",
+    base_url: "http://127.0.0.1:11434/v1",
+    models: ["llama3.2"],
   },
 ];
 

@@ -12,6 +12,16 @@ over, is in [COMPARISON.md](COMPARISON.md).
 
 ### Added
 
+- **Provider presets for hosted LLM gateways.** OpenRouter, DeepSeek,
+  OrcaRouter and norefusal.ai (refusal-free) join Anthropic, OpenAI and Ollama
+  as defaults: one env var plus a key (`KESTREL_LLM_PROVIDER=openrouter`,
+  `OPENROUTER_API_KEY=…`) and the format, base URL and starting model come from
+  one table (`agent/presets.go`). A lone gateway key is inferred when the
+  provider variable is unset, spellings (`orcarouter`, `open-router`,
+  `refusal-free`) are aliased, and explicit `KESTREL_LLM_BASE_URL` /
+  `KESTREL_LLM_MODEL` still win. The Settings → LLM form offers the same table
+  as one-click fills, served by `GET /api/llm/presets` so the UI and the server
+  share one definition.
 - **Automatic leaked-credential discovery.** A recon-phase sweep derives each
   task's target domains from its goal (assets corroborate, and stand alone only
   when the goal names no domain at all), searches the leak corpus for free once

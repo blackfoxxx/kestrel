@@ -25,7 +25,7 @@ Measured with `find`, `grep` and `wc` on both trees (see
 | Go test files | 184 | 282 |
 | Bundled skills | 10 | 92 |
 | PostgreSQL tables | 53 | 63 |
-| Authenticated HTTP routes | 257 | 320 |
+| Authenticated HTTP routes | 257 | 321 |
 | React components (`.tsx`) | 151 | 160 |
 | Top-level UI screens | — | + Intranet, VPN, Audit |
 | New Go packages | — | `recon`, `session`, `stage`, `tunnel`, `tools`, `honeydetect`, `agent/chainskel` |
@@ -213,6 +213,13 @@ approach. This build puts brakes and recovery around the loop.
 - **Neutral deployment**: compose project `kestrel`, ports 8787/8788/5432,
   volumes `kestrel_pgdata`, VPN container `kestrel-vpn`, systemd unit
   `kestrel.service` — none of it collides with an existing installation.
+- **Provider presets** (new): OpenRouter, DeepSeek, OrcaRouter and
+  norefusal.ai join Anthropic, OpenAI and Ollama as first-class defaults, with
+  base URL, starting model and key variable in one table
+  (`agent/presets.go`). `KESTREL_LLM_PROVIDER=openrouter` plus
+  `OPENROUTER_API_KEY` is enough, a lone gateway key is inferred when the
+  variable is unset, and the UI fetches the same table from
+  `GET /api/llm/presets` instead of keeping its own copy of the base URLs.
 
 ---
 

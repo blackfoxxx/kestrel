@@ -67,6 +67,7 @@ import type {
   JudgeUsage,
   LLMPoolStatus,
   LLMProfile,
+  LLMProviderPreset,
   LLMRecordDetail,
   LLMRecordItem,
   LLMRetryOverride,
@@ -1036,6 +1037,9 @@ export const api = {
       session_header_key,
     }),
   llmProfiles: () => get<{ profiles: LLMProfile[] }>("/llm/profiles").then((r) => arr(r.profiles)),
+  // Gateway presets (OpenRouter, DeepSeek, OrcaRouter, norefusal.ai, …). Optional by
+  // design: if the call fails the add-profile form simply shows no preset row.
+  llmPresets: () => get<{ presets: LLMProviderPreset[] }>("/llm/presets").then((r) => arr(r.presets)),
   saveLLMProfile: (p: {
     id?: number; // omit/0 = create; set = update that profile
     name: string;

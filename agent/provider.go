@@ -22,12 +22,12 @@ import (
 	"strings"
 	"time"
 
-	"kestrel/llmrec"
 	"github.com/Autumn-27/norma/agentcore"
 	"github.com/Autumn-27/norma/compaction"
 	"github.com/Autumn-27/norma/llm"
 	acperm "github.com/Autumn-27/norma/permission"
 	"github.com/Autumn-27/norma/transcript"
+	"kestrel/llmrec"
 )
 
 // Config describes the LLM backend resolved from the environment.
@@ -197,11 +197,14 @@ func compactionConfig(windowTokens int) *compaction.Config {
 
 // FromEnv resolves the LLM provider config:
 //
-//	KESTREL_LLM_PROVIDER = anthropic|openai|openai-responses|ollama (default: inferred from keys)
-//	KESTREL_LLM_MODEL    = model id        (default: per provider)
-//	KESTREL_LLM_BASE_URL = endpoint        (optional; ollama defaults to localhost:11434/v1)
+//	KESTREL_LLM_PROVIDER = anthropic|openai|openai-responses|ollama,
+//	                       or a gateway preset id from presets.go
+//	                       (openrouter|deepseek|orca|norefusal|…) — default: inferred from keys
+//	KESTREL_LLM_MODEL    = model id        (default: per provider/preset)
+//	KESTREL_LLM_BASE_URL = endpoint        (optional; overrides the preset, ollama defaults to localhost:11434/v1)
 //	KESTREL_LLM_PROXY    = proxy URL        (optional; http/https/socks5)
-//	ANTHROPIC_API_KEY / OPENAI_API_KEY         = credentials (unused for ollama)
+//	ANTHROPIC_API_KEY / OPENAI_API_KEY / OPENROUTER_API_KEY /
+//	DEEPSEEK_API_KEY / ORCAROUTER_API_KEY / NOREFUSAL_API_KEY  = credentials (unused for ollama)
 func FromEnv() (Config, bool) {
 	// Case- and space-insensitive: "Ollama" used to miss every case below and
 	// fall through to anthropic, sending ANTHROPIC_API_KEY to the Ollama base URL.
@@ -216,7 +219,18 @@ func FromEnv() (Config, bool) {
 		case oaiKey != "":
 			prov = "openai"
 		default:
-			return Config{}, false
+			// No canonical key: a lone gateway key (OPENROUTER_API_KEY,
+			// DEEPSEEK_API_KEY, …) still identifies the provider, so a box
+			// configured with one exported key needs no second variable.
+			for _, p := range providerPresets {
+				if p.APIKeyFromEnv() != "" {
+					prov = p.ID
+					break
+				}
+			}
+			if prov == "" {
+				return Config{}, false
+			}
 		}
 	}
 
@@ -251,7 +265,20 @@ func FromEnv() (Config, bool) {
 		if c.Model == "" {
 			c.Model = "llama3.2"
 		}
+	case "anthropic":
+		c.Format = llm.FormatAnthropic
+		c.APIKey = anthKey
+		if c.Model == "" {
+			c.Model = "claude-opus-4-8"
+		}
 	default:
+		// A gateway preset (openrouter, deepseek, orca, norefusal, …) brings its
+		// own wire format, base URL, default model and key variables. An unknown
+		// name keeps the historical Anthropic fallback so a typo still boots.
+		if p, ok := ProviderPresetByID(prov); ok {
+			c.applyPreset(p)
+			break
+		}
 		c.Format = llm.FormatAnthropic
 		c.APIKey = anthKey
 		if c.Model == "" {

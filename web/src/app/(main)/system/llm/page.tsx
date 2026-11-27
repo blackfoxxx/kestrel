@@ -27,7 +27,7 @@ import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { api } from "@/lib/api";
-import type { LLMPoolMember, LLMPoolStatus, LLMProfile, LLMRetryOverride } from "@/lib/types";
+import type { LLMPoolMember, LLMPoolStatus, LLMProfile, LLMProviderPreset, LLMRetryOverride } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
 import { ProfileRetryFields, RetryPolicyPanel, ZERO_OVERRIDE } from "./_components/retry";
@@ -341,6 +341,30 @@ function ProfileSheet({
   const [models, setModels] = React.useState<string[]>([]);
   const [loadingModels, setLoadingModels] = React.useState(false);
   const [modelsOpen, setModelsOpen] = React.useState(false);
+  // Hosted-gateway presets come from the backend (GET /llm/presets) so the base
+  // URLs live in one place (agent/presets.go). Failure is non-fatal: the form
+  // still works by hand.
+  const [presets, setPresets] = React.useState<LLMProviderPreset[]>([]);
+  const [presetId, setPresetId] = React.useState("");
+
+  React.useEffect(() => {
+    if (!open || !isNew || presets.length > 0) return;
+    api
+      .llmPresets()
+      .then((ps) => setPresets(Array.isArray(ps) ? ps : []))
+      .catch(() => setPresets([]));
+  }, [open, isNew, presets.length]);
+
+  // Choosing a preset only prefills the form; every field stays editable, and a
+  // key already typed is never replaced.
+  const applyPreset = (p: LLMProviderPreset) => {
+    setPresetId(p.id);
+    setFormat(p.format);
+    setBaseUrl(p.base_url);
+    if (p.models?.length) setModel(p.models[0]);
+    if (!name.trim()) setName(p.label);
+  };
+  const activePreset = presets.find((p) => p.id === presetId);
 
   // Every time it opens, the form is re-filled from the passed-in profile (reset to defaults when creating). Closing and reopening
   // the drawer is a clean start, leaving no leftovers from the previous profile.
@@ -371,6 +395,7 @@ function ProfileSheet({
     setKeyHint(profile?.api_key_hint ?? "");
     setModels([]);
     setModelsOpen(false);
+    setPresetId("");
   }, [open, profile]);
 
   const profileId = profile ? Number(profile.id) : undefined;
@@ -498,6 +523,32 @@ function ProfileSheet({
         </SheetHeader>
 
         <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-4 pb-4">
+          {isNew && presets.length > 0 && (
+            <div className="grid gap-2">
+              <Label>Start from a provider (optional)</Label>
+              <div className="flex flex-wrap gap-2">
+                {presets.map((p) => (
+                  <Button
+                    key={p.id}
+                    type="button"
+                    size="sm"
+                    variant={presetId === p.id ? "default" : "outline"}
+                    onClick={() => applyPreset(p)}
+                  >
+                    {p.label}
+                  </Button>
+                ))}
+              </div>
+              <p className="text-muted-foreground text-xs">
+                {activePreset?.note ??
+                  "Prefills the format, base URL and model. Every field stays editable — any OpenAI-compatible endpoint works."}
+                {activePreset?.key_env?.length
+                  ? ` Key: ${activePreset.key_env.join(" or ")}, read from the environment when the field is left empty.`
+                  : ""}
+              </p>
+            </div>
+          )}
+
           <div className="grid gap-4 sm:grid-cols-2">
             <div className="grid gap-2">
               <Label htmlFor="p-name">Name</Label>

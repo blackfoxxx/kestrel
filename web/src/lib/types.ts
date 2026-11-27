@@ -1109,6 +1109,22 @@ export interface LLMProfile {
   retry?: LLMRetryOverride;
 }
 
+// ---- LLM provider presets ----
+// A hosted gateway the backend ships defaults for (GET /llm/presets): the wire
+// format it speaks, its base URL, suggested models and the NAME of the env var
+// that may hold the key. Selecting one only prefills the form; any endpoint can
+// still be configured by hand with format "openai" and its own base URL.
+export interface LLMProviderPreset {
+  id: string;
+  label: string;
+  format: "anthropic" | "openai" | "openai-responses" | "ollama";
+  base_url: string;
+  models: string[];
+  key_env?: string[];
+  note?: string;
+  docs_url?: string;
+}
+
 // ---- LLM retry policy ----
 // Two knobs per retry layer. Both use "0 = not configured":
 //   attempts    0 = default count | -1 = disable this layer's retries | >0 = retry count

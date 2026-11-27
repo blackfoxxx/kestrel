@@ -42,8 +42,14 @@ services:
       # Reverse shells / tunnels call back to the platform on this address.
       KESTREL_CALLBACK_ADDR: ${KESTREL_CALLBACK_ADDR:-}
       # LLM (DB profiles take precedence; this is the env fallback).
+      # Keys for every built-in provider preset are forwarded — a gateway key
+      # that stays on the host would leave the container unable to use it.
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      DEEPSEEK_API_KEY: ${DEEPSEEK_API_KEY:-}
+      OPENROUTER_API_KEY: ${OPENROUTER_API_KEY:-}
+      ORCAROUTER_API_KEY: ${ORCAROUTER_API_KEY:-}
+      NOREFUSAL_API_KEY: ${NOREFUSAL_API_KEY:-}
       KESTREL_LLM_PROVIDER: ${KESTREL_LLM_PROVIDER:-}
       KESTREL_LLM_MODEL: ${KESTREL_LLM_MODEL:-}
       KESTREL_LLM_BASE_URL: ${KESTREL_LLM_BASE_URL:-}
