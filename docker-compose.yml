@@ -29,7 +29,8 @@ services:
       context: .
       args:
         KESTREL_VERSION: ${KESTREL_VERSION:-local}
-    image: kestrel:local
+    # KESTREL_IMAGE lets an install pull a published image instead of building.
+    image: ${KESTREL_IMAGE:-kestrel:local}
     network_mode: "host"
     command: ["-addr", "${KESTREL_BIND_ADDR:-127.0.0.1}:${KESTREL_HTTP_PORT:-8787}",
               "-proxy", "${KESTREL_BIND_ADDR:-127.0.0.1}:${KESTREL_PROXY_PORT:-8788}"]

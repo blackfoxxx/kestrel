@@ -49,7 +49,9 @@ usage(){
   cat <<'USAGE'
 Usage: install.sh [options]
 
-  --method docker|release|local   what to install (default: ask, or docker)
+  --method docker|release|local|image
+                                  what to install (default: ask, or docker)
+                                  image: pull the published container image
   --dir PATH                      where to put a fresh copy (default ./kestrel)
   --repo OWNER/REPO               repository to download from
   --version vX.Y.Z                release to install (default: latest)
@@ -193,10 +195,7 @@ fetch_source(){
 }
 
 # ── 1) all-docker ───────────────────────────────────────────────────────────
-install_docker(){
-  ensure_docker
-  [ -n "$ROOT" ] || fetch_source
-  cd "$ROOT"
+ensure_env(){
   if [ ! -f .env ]; then
     cp .env.example .env
     local pw
@@ -208,8 +207,38 @@ install_docker(){
   else
     info "reusing existing .env"
   fi
+}
+
+install_docker(){
+  ensure_docker
+  [ -n "$ROOT" ] || fetch_source
+  cd "$ROOT"
+  ensure_env
   info "building the image and starting (first build takes a few minutes)"
   docker compose up -d --build
+  ok "started → http://localhost:${KESTREL_HTTP_PORT:-8787}"
+  info "logs:    docker compose logs -f server"
+  info "stop:    docker compose down"
+}
+
+# ── 4) published container image ────────────────────────────────────────────
+install_image(){
+  need_repo
+  ensure_docker
+  [ -n "$ROOT" ] || fetch_source
+  cd "$ROOT"
+  local image
+  case "$REPO_SLUG" in
+    */*) image="ghcr.io/${REPO_SLUG,,}" ;;
+    *)   die "the image method needs owner/repo, not a local path" ;;
+  esac
+  image="${KESTREL_IMAGE:-${image}:${VERSION:-latest}}"
+  info "pulling $image"
+  docker pull "$image" || die "could not pull $image
+  Has a release been published? Use --method docker to build from source instead."
+  ensure_env
+  info "starting from the pulled image (no build)"
+  KESTREL_IMAGE="$image" docker compose up -d --no-build
   ok "started → http://localhost:${KESTREL_HTTP_PORT:-8787}"
   info "logs:    docker compose logs -f server"
   info "stop:    docker compose down"
@@ -320,9 +349,10 @@ if [ -z "$METHOD" ]; then
   echo "  1) Docker (build from source, recommended)"
   echo "  2) Prebuilt release binary"
   echo "  3) Build and run locally"
+  echo "  4) Pull the published container image"
   echo "=============================="
   case "$(ask 'Choose' 1)" in
-    1) METHOD=docker ;; 2) METHOD=release ;; 3) METHOD=local ;;
+    1) METHOD=docker ;; 2) METHOD=release ;; 3) METHOD=local ;; 4) METHOD=image ;;
     *) die "invalid choice" ;;
   esac
 fi
@@ -331,5 +361,6 @@ case "$METHOD" in
   docker)  install_docker ;;
   release) install_release ;;
   local)   install_local ;;
-  *) die "unknown method: $METHOD (docker|release|local)" ;;
+  image)   install_image ;;
+  *) die "unknown method: $METHOD (docker|release|local|image)" ;;
 esac

@@ -48,16 +48,36 @@ deliberately left out and the limits of the comparison:
 
 ## Screens
 
-The UI is a single-page console: an overview dashboard (running tasks, exploration
-findings, token usage, live activity), the task workspace with its execution,
-exploration-graph, findings, assets, leaks and traffic tabs, the asset and
-coverage graphs, the intranet/topology view, and the system pages for LLM
-profiles, agents, MCP servers, skills, tools, interception rules, approvals,
-logs and settings.
+Captured from the built-in demo dataset (`NEXT_PUBLIC_MOCK=1`), so nothing here
+is a real engagement.
 
-There is no screenshot gallery in this repository on purpose — the images have
-to be yours. Run the platform, take a few, and drop them into `docs/` (which is
-git-ignored by default) or a `screenshots/` directory you add.
+| Overview | Tasks |
+|---|---|
+| ![Overview](screenshots/dashboard.png) | ![Tasks](screenshots/tasks.png) |
+
+| Task workspace | Exploration graph |
+|---|---|
+| ![Task workspace](screenshots/task-detail.png) | ![Exploration graph](screenshots/graph.png) |
+
+| Asset coverage | Findings |
+|---|---|
+| ![Asset coverage](screenshots/coverage.png) | ![Findings](screenshots/findings.png) |
+
+| Traffic | Chat |
+|---|---|
+| ![Traffic](screenshots/traffic.png) | ![Chat](screenshots/chat.png) |
+
+| Agents | LLM profiles |
+|---|---|
+| ![Agents](screenshots/agents.png) | ![LLM profiles](screenshots/llm.png) |
+
+| VPN egress | Command interception |
+|---|---|
+| ![VPN egress](screenshots/vpn.png) | ![Command interception](screenshots/intercept.png) |
+
+| System logs | |
+|---|---|
+| ![System logs](screenshots/logs.png) | |
 
 ## Approval record details
 
@@ -103,9 +123,15 @@ set in `install.sh`:
 curl -fsSL .../install.sh | bash -s -- --repo your-user/your-repo
 ```
 
-Options: `--method docker|release|local`, `--dir PATH`, `--version vX.Y.Z`,
-`-y` for unattended runs. `--method release` skips building entirely and
-downloads the prebuilt binary for this OS/arch from the latest release.
+Options: `--method docker|release|local|image`, `--dir PATH`, `--version vX.Y.Z`,
+`-y` for unattended runs. Two of them skip building entirely:
+
+- `--method release` downloads the prebuilt binary for this OS/arch from the
+  latest release.
+- `--method image` pulls the multi-arch container image published to
+  `ghcr.io/OWNER/REPO` on every tag and starts it with compose. No Go, Node or
+  C compiler on the host — just Docker. The image is built on GitHub's runners,
+  so it does not depend on anyone's machine or tailnet.
 
 What the two main methods do:
 
@@ -142,8 +168,9 @@ cp .env.example .env         # set POSTGRES_PASSWORD (and optionally a key)
 docker compose up -d --build
 ```
 
-> There is no published container image to pull: the image is built locally from
-> this checkout.
+> By default the image is built locally from this checkout. A tagged release also
+> publishes `ghcr.io/OWNER/REPO` (amd64 + arm64); `./install.sh --method image`
+> pulls that instead.
 
 The image already includes common tooling (ripgrep/curl/vim/npm/nmap…); `./skills`
 and `./data` are bind-mounted so they survive a container rebuild.
