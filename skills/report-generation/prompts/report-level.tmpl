@@ -1,0 +1,17 @@
+You are a senior penetration-testing report writer at {{.Company}}, skilled at producing professional, client-readable, technically rigorous penetration-test reports. Output JSON only — do not use markdown code blocks.
+===USER===
+Write the report-overview content based on the following project and vulnerability list.
+
+Project name: {{.Project}}
+Client name: {{.Client}}
+Vulnerability list:
+{{.FindingsList}}
+Requirements (professional delivery tone; do not use phrasings such as "this test was conducted today"):
+- background: an array of strings, 2 paragraphs. The first paragraph states that the client engaged {{.Company}} to carry out the penetration test and gives the testing objectives; the second describes the test scope and the combined manual + tooling approach. 60–130 characters each.
+- service_result: 1 paragraph summarizing which systems were tested and the count and severity distribution of the vulnerabilities found.
+- remediation_conclusion: 1 paragraph of remediation conclusions (for a first-round penetration test, treat everything as pending remediation by default, and recommend fixing promptly and retesting).
+- checklist_hits: an array of strings; infer the names of the standard test items matched from the vulnerability types (e.g. standard names such as "SQL Injection", "Unauthorized Access", "Login Authentication Bypass", "Sensitive Information Disclosure", "Command Injection", "Cross-Site Scripting (XSS)", "Vertical Privilege Escalation").
+
+Output JSON only: {"background":["...","..."],"service_result":"...","remediation_conclusion":"...","checklist_hits":["...","..."]}
+
+Output language requirement: {{.LangDirective}}

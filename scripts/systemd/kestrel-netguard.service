@@ -1,0 +1,11 @@
+[Unit]
+Description=CHIMERA netguard (host VPN and tailnet)
+Documentation=file:///home/aj/CHIMERA/docs/surviving-a-reboot.md
+# Runs once at a time; the timer drives it.
+After=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/kestrel-netguard.sh
+# A restart of tailscaled inside the script can take ~40s; leave room.
+TimeoutStartSec=180

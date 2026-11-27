@@ -1,0 +1,25 @@
+# Meta-Decision · Once You Reach the Critical Point, Close It Out: Don't Get Distracted While You're in a Position to Grab a Shell
+
+> tags: close-out, critical point, divergence, getshell, shell, webshell, admin panel, template management, upload point, injection point, foothold, session, remember, blackboard, thrash
+
+### Identify the "Critical Point": You're Already in a Position to Directly Grab a shell/flag
+**Q1**: What counts as a "critical point"? How do I know I've reached the position where I should close it out?
+**A1**: Critical point = you already hold a primitive that can be 【directly turned into code execution / file read-write / flag capture】, and you're one step away. Typical signals: ① you're in the admin panel and can see template management / custom PHP / plugin editing; ② you've found an upload point that doesn't validate extensions; ③ there's stacked SQL injection or a writable into outfile; ④ there's arbitrary file read and you can read the flag path; ⑤ you already have a channel that can execute commands. When you see these, 【stop lateral exploration】 and focus on turning it into a shell/flag.
+**Q2**: I've reached the admin panel template management page, but I also see MySQL and other endpoints I haven't tried yet. Should I probe them all first?
+**A2**: No. This is exactly where things go wrong most easily — in the run retrospective, the model at t30 was standing on SeaCMS "template management" (the getshell critical point), but turned around to crack captchas and re-read source code, diverging for 70 ticks until the budget ran out without ever closing it out. If the door is already open, go in and get the shell first, then talk about everything else. When the critical point is in hand, divergence = suicide.
+**Q3**: Then how much divergence is reasonable?
+**A3**: Only diverge after 【the current critical point is confirmed dead】(e.g., the template directory isn't writable and there's no other write point). Before that, every action should serve "turn this one primitive into a shell/flag." Criterion: is your next action 【closing in on the shell】 or 【collecting more information】? If you're still collecting information while the critical point is in hand, you've gone off track.
+
+### Before Closing Out, Nail the "Ticket In" onto the Blackboard
+**Q1**: It took me many ticks to get a usable admin session/cookie. What should I do next?
+**A1**: 【First thing: remember】. Immediately remember the session cookie (PHPSESSID=...), admin path, default credentials, and captcha bypass method to the blackboard. Because the context will be compressed and reset by Ralph, the cookie in the window can vanish at any moment — if it isn't on the blackboard, after compression you'll have to log in again from scratch and re-crack the captcha, wasting all your prior work.
+**Q2**: Why can't I just rely on the record in the window? What I just got is still right in front of me.
+**A2**: Because "right in front of me" will disappear. The blackboard is the only memory that survives compression, and recall can retrieve it across any number of rounds. Run retrospective: the model did 0 remembers the whole time, and as a result re-read the same backup.zip 38 times and re-cracked the captcha 29 times — all re-deriving things it had actually already obtained long ago. Store it the moment you get it; this is discipline, not optional.
+**Q3**: I notice I seem to be re-reading a file I've read before. What does that mean?
+**A3**: It means you've lost context and are re-deriving old information (the guardrail will state "the last N outputs repeat earlier ones"). Stop re-reading — remember the 【conclusion】 you drew from this file (not the raw text, but the conclusion: "upload point at X, filters Y, can bypass with Z"), then advance the next step based on the conclusion. Re-reading the same content will never yield new information.
+
+### The Action Order for Closing Out
+**Q1**: Once the critical point is confirmed in hand and the ticket in is stored, how exactly do I proceed with closing out?
+**A1**: ① Lock onto this one primitive and write down the shortest path to "turn it into a shell"; ② execute it and look at the real response; ③ if it fails, diagnose what is blocking 【this primitive】(permissions/filtering/path), and switch tactics within this primitive rather than switching primitives; ④ after getting execution, immediately verify you can read the flag / drop a webshell; ⑤ after success, remember the foothold and continue to the next segment.
+**Q2**: If I get stuck on a small obstacle during close-out (e.g., an upload was blocked once), should I immediately switch targets?
+**A2**: No. One failure is a clue, not the end — is it an extension blacklist? content-type validation? an unwritable path? Diagnose it and switch bypass methods within 【the same primitive】(change extension / change MIME / change directory / secondary rendering spot). Only after all reasonable bypasses for this primitive have been tried and it's still dead should you fall back and look for the next primitive.

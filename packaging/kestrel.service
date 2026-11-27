@@ -1,0 +1,56 @@
+# systemd unit: restart on crash, start at boot.
+#
+# Install (this file is a template; the installer does not touch systemd):
+#   sudo install -m644 packaging/kestrel.service /etc/systemd/system/kestrel.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now kestrel
+#
+# Relationship to start.sh:
+#   Under systemd, do NOT wrap start.sh — supervision (restart on crash, backoff,
+#   start at boot) belongs to systemd, and ExecStart runs the binary itself.
+#   Exit code 75 (update/rollback ready) is a non-zero exit, so Restart=on-failure
+#   brings the process back and the new binary validates/installs itself at
+#   startup. Exit code 0 (operator stop / systemctl stop) is treated as a clean
+#   stop and is not restarted.
+#   start.sh / start.bat remain for environments without systemd (macOS, Windows,
+#   Docker ENTRYPOINT).
+[Unit]
+Description=Agentic penetration-testing platform
+# Soft dependencies: wait for the network and Postgres if they exist, but do not
+# refuse to start without them (the database may live on another host).
+Wants=network-online.target postgresql.service
+After=network-online.target postgresql.service
+# Safety net for a crash loop: at most 5 starts in 60s, then stay failed for a
+# human to look at.
+StartLimitIntervalSec=60
+StartLimitBurst=5
+
+[Service]
+Type=simple
+# Service account: defaults to kestrel. Create it first with
+#   useradd -r -s /usr/sbin/nologin kestrel
+# or change User= to your deployment account.
+User=kestrel
+# Install directory (binary, config.json, skills/, data/). Point this at wherever
+# you unpacked the release.
+WorkingDirectory=/opt/kestrel
+# Optional environment injection: the file may be absent (leading -). Used for
+# things that do not belong in config.json, such as KESTREL_CALLBACK_ADDR (the
+# address reverse shells and tunnels call back to).
+EnvironmentFile=-/etc/kestrel.env
+ExecStart=/opt/kestrel/kestrel -addr :8787 -proxy :8788
+# Restart on crash/self-update at a fixed 5s interval (systemd has no built-in
+# exponential backoff; v254+ can use RestartSteps=4 / RestartMaxDelaySec=60s for
+# 5→60s).
+Restart=on-failure
+RestartSec=5s
+# Memory cap, off by default. Enable it when exploration tasks are memory hungry:
+# MemoryMax=2G
+# Traffic recording opens a lot of connections.
+LimitNOFILE=65535
+# Logs go to the journal: journalctl -u kestrel -f
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=kestrel
+
+[Install]
+WantedBy=multi-user.target

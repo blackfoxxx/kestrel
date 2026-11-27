@@ -1,0 +1,51 @@
+NOTICE
+
+Modification notice (GNU AGPL-3.0, section 5)
+=============================================
+
+This is a modified version of an AGPL-3.0-licensed program. It was modified on
+2026-11-27: the source tree was renamed to a neutral internal identity, the
+English translation was completed, features were merged in from several
+downstream forks, and a number of subsystems were rewritten (see CHANGELOG.md).
+
+This build is released under the GNU Affero General Public License, version 3 or
+later. The full license text is in LICENSE.
+
+Because this program is offered to users over a network, AGPL-3.0 section 13
+applies: anyone interacting with it remotely is entitled to the complete
+corresponding source of the version that is running. If you deploy this build,
+you are responsible for making that source available.
+
+Copyright in the original program remains with its authors. The upstream
+project this work descends from is published at:
+
+    https://github.com/Autumn-27/artex
+
+and the English-language fork it was merged from at:
+
+    https://github.com/BaaRai/APP
+
+Those notices are kept here, outside the product's user interface and outside
+its source identifiers, so that the running system carries its own signature
+while the licenses stay honoured. Do not remove them if you redistribute this
+build.
+
+--------------------------------------------------------------------------------
+Third-party libraries
+
+  * norma — agent runtime (agentcore / tool / permission / harness / memory /
+    transcript)
+      https://github.com/Autumn-27/norma — AGPL-3.0
+      go.mod replaces it with https://github.com/BaaRai/Norma
+
+  * Go module dependencies — the full list and versions are in go.mod / go.sum.
+
+  * Frontend dependencies — see web/package.json and web/package-lock.json.
+
+--------------------------------------------------------------------------------
+Bundled tools
+
+Some capabilities shell out to third-party utilities that are installed
+separately and are not linked into this program (chisel, suo5, sing-box, the
+Mullvad client, bbot, sqlmap and others). Each keeps its own license; see the
+tool's own documentation. They are invoked as separate processes.

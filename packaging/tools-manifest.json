@@ -1,0 +1,175 @@
+{
+  "_comment": "KESTREL \u5916\u90e8\u5de5\u5177\u9489\u7248\u6e05\u5355\uff08\u671f 6 \u90e8\u7f72\u94fe\u52a0\u56fa\uff09\u3002path \u76f8\u5bf9 data \u76ee\u5f55\uff1benv \u4e3a\u53ef\u9009\u7684\u8def\u5f84\u8986\u76d6\u73af\u5883\u53d8\u91cf\uff08\u4e0e\u8fd0\u884c\u65f6\u7684\u89e3\u6790\u987a\u5e8f\u4e00\u81f4\uff1aenv \u4f18\u5148\uff09\u3002sha256 \u7a7a\u4e32 = \u672a\u9489\uff08\u5b81\u53ef\u7559\u7a7a\u4e5f\u4e0d\u7f16\u9020\uff09\uff0c\u542f\u52a8\u4e0e kestrel doctor \u53ea\u6821\u9a8c\u975e\u7a7a\u7684\uff1b\u54c8\u5e0c\u4e0d\u5339\u914d\u53ea\u8b66\u544a\u4e0d\u963b\u65ad\uff08\u7528\u6237\u53ef\u80fd\u81ea\u7f16\u8bd1\uff09\u3002\u5df2\u9489\u7684\u54c8\u5e0c\u6765\u81ea 2026-09 linux/amd64 \u5b9e\u9645\u90e8\u7f72\u7684\u4e8c\u8fdb\u5236\uff1b\u6362\u7248\u672c\u65f6\u540c\u6b65\u66f4\u65b0\u3002impacket/nxc/pypykatz \u662f Python venv \u5de5\u5177\uff0c\u90e8\u7f72\u65f6\u7528\u7b26\u53f7\u94fe\u63a5\u6307\u5230 venv \u5165\u53e3\uff08\u5982 tools/nxc -> postx-venv/bin/nxc\uff09\uff0cimpacket \u6761\u76ee\u94fe\u63a5\u5230 venv bin \u76ee\u5f55\uff08\u76ee\u5f55\u6761\u76ee\u53ea\u67e5\u5b58\u5728\u6027\uff09\u3002",
+  "tools": [
+    {
+      "name": "suo5",
+      "purpose": "HTTP \u96a7\u9053 CLI\uff1a\u76ee\u6807\u65e0\u51fa\u7f51\u65f6\u7ecf webshell payload \u5efa socks5",
+      "version": "",
+      "platform": "linux/arm64",
+      "sha256": "06ce70daa0b33a2abfbac790a8923df732dcd2b524a107763b8ac77df4fc6842",
+      "path": "tools/suo5",
+      "env": "KESTREL_SUO5_PATH",
+      "category": "tunnel"
+    },
+    {
+      "name": "suo5-payloads",
+      "purpose": "suo5 \u7684 webshell payload \u76ee\u5f55\uff08suo5.jsp/php/aspx\uff0c\u6309\u4f1a\u8bdd\u8bed\u8a00\u9009\u7528\uff09",
+      "version": "",
+      "platform": "any",
+      "sha256": "",
+      "path": "tools/suo5-payloads",
+      "env": "KESTREL_SUO5_PAYLOADS_DIR",
+      "category": "tunnel"
+    },
+    {
+      "name": "chisel",
+      "purpose": "\u53cd\u5411 TCP \u96a7\u9053\uff1a\u76ee\u6807\u80fd\u51fa\u7f51\u65f6\u5efa\u53cd\u5411 socks5 / \u5355\u7aef\u53e3\u8f6c\u53d1",
+      "version": "",
+      "platform": "linux/arm64",
+      "sha256": "c6f4a347d1b38fd2a52c3f4d508d86f62316006953d607db3f87bbdf1e60656a",
+      "path": "tools/chisel",
+      "env": "KESTREL_CHISEL_PATH",
+      "category": "tunnel"
+    },
+    {
+      "name": "gogo",
+      "purpose": "gogo \u2014 intranet scanner/fingerprinter",
+      "version": "",
+      "platform": "linux/amd64",
+      "sha256": "",
+      "path": "tools/gogo",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "naabu",
+      "purpose": "\u5feb\u901f\u7aef\u53e3\u626b\u63cf\uff08projectdiscovery\uff09",
+      "version": "",
+      "platform": "linux/arm64",
+      "sha256": "4069be13f4170bd4dffe855a01d5e8977b2a70e05b71b6c45e519a4c1e8dfe2a",
+      "path": "tools/naabu",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "httpx",
+      "purpose": "HTTP \u670d\u52a1\u63a2\u6d3b\u4e0e\u6307\u7eb9/\u6807\u9898\u8bc6\u522b\uff08projectdiscovery\uff09",
+      "version": "",
+      "platform": "linux/amd64",
+      "sha256": "28dec1033bf23c29bd2b3b0c65589f01efc8d726f3eb056ef5ce6bc19566ef7c",
+      "path": "tools/httpx",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "katana",
+      "purpose": "Web \u722c\u866b\u4e0e\u7aef\u70b9\u53d1\u73b0\uff08projectdiscovery\uff09",
+      "version": "",
+      "platform": "linux/amd64",
+      "sha256": "d1cad5684a2561ede5d79844cbe5fc18ab783742c215df7c53a89baddd5800c7",
+      "path": "tools/katana",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "fscan",
+      "purpose": "\u5185\u7f51\u7efc\u5408\u626b\u63cf\uff1a\u7aef\u53e3/\u670d\u52a1/\u5f31\u53e3\u4ee4\u4e00\u628a\u68ad",
+      "version": "",
+      "platform": "linux/arm64",
+      "sha256": "cfa5a78adc0b310811af11c0b9bdaaeda0d8443d271ad2c0b28b8b52064eb9fe",
+      "path": "tools/fscan",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "impacket",
+      "purpose": "Impacket toolset (in the shared venv)",
+      "version": "",
+      "platform": "any",
+      "sha256": "",
+      "path": "tools/venv/bin",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "mimikatz",
+      "purpose": "Windows credential dump (x64)",
+      "version": "",
+      "platform": "windows/amd64",
+      "sha256": "",
+      "path": "tools/mimikatz/x64/mimikatz.exe",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "pypykatz",
+      "purpose": "pypykatz \u2014 offline Windows credential parsing",
+      "version": "",
+      "platform": "any",
+      "sha256": "",
+      "path": "tools/venv/bin/pypykatz",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "laZagne",
+      "purpose": "Windows credential harvesting",
+      "version": "",
+      "platform": "windows/amd64",
+      "sha256": "",
+      "path": "tools/lazagne/LaZagne.exe",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "ligolo-agent",
+      "purpose": "ligolo-ng \u53cd\u5411\u96a7\u9053 agent\uff08\u76ee\u6807\u4fa7\u8fd0\u884c\uff0cTUN \u7ec4\u7f51\uff09",
+      "version": "",
+      "platform": "linux/amd64",
+      "sha256": "14c704facda7d42b0cec3dc5c448aa01fb253e038473a2e3bce69300fa85345f",
+      "path": "tools/ligolo-agent",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "ligolo-proxy",
+      "purpose": "ligolo-ng \u53cd\u5411\u96a7\u9053 proxy\uff08\u653b\u51fb\u673a\u4fa7\u8fd0\u884c\uff0cTUN \u7ec4\u7f51\uff09",
+      "version": "",
+      "platform": "linux/amd64",
+      "sha256": "56cf48d38cb245bcc69b77a26441512428ac3a6f8fbe6e6fbeba81ae10537703",
+      "path": "tools/ligolo-proxy",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "peass",
+      "purpose": "\u6743\u9650\u63d0\u5347\u679a\u4e3e\u811a\u672c\u96c6\uff08linpeas/winpeas\uff0c\u76ee\u5f55\u6761\u76ee\uff09",
+      "version": "",
+      "platform": "any",
+      "sha256": "",
+      "path": "tools/peass",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "nxc",
+      "purpose": "NetExec (nxc) \u2014 SMB/LDAP/WinRM/SSH swiss army knife",
+      "version": "1.5.1",
+      "platform": "any",
+      "sha256": "",
+      "path": "tools/venv/bin/nxc",
+      "env": "",
+      "category": "arsenal"
+    },
+    {
+      "name": "penelope",
+      "purpose": "\u53cd\u5f39 shell handler\uff08\u671f 5 reverse_listen \u53d7\u7ba1\u8fdb\u7a0b\uff0cPython\uff09",
+      "version": "",
+      "platform": "any",
+      "sha256": "6973f63c366be5e2b22588468a958896eb0aebb13dcdd12392c381bc03f3f2f0",
+      "path": "tools/penelope.py",
+      "env": "",
+      "category": "arsenal"
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the CHIMERA netguard every 30 seconds
+
+[Timer]
+OnBootSec=90s
+OnUnitActiveSec=30s
+AccuracySec=5s
+Unit=kestrel-netguard.service
+
+[Install]
+WantedBy=timers.target
