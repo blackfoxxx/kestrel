@@ -489,7 +489,7 @@ func (s *Server) vpnHTTPBrowserEgress(w http.ResponseWriter, r *http.Request) {
 
 // vpnHTTPProbe measures an egress path without changing any state. It is how an
 // operator answers "is this proxy really Mullvad?" for a proxy they already run —
-// the Sentinel setup in particular, whose sing-box listeners predate CHIMERA.
+// the Sentinel setup in particular, whose sing-box listeners predate KESTREL.
 func (s *Server) vpnHTTPProbe(w http.ResponseWriter, r *http.Request) {
 	if !s.vpnReady(w) {
 		return

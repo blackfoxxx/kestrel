@@ -19,7 +19,7 @@ import (
 // Design constraints:
 //
 //   - Append-only at the database level. Triggers reject UPDATE/DELETE/TRUNCATE
-//     unless the session sets chimera.audit_purge=on, so an application bug can
+//     unless the session sets kestrel.audit_purge=on, so an application bug can
 //     never rewrite history. Retention purges must opt in explicitly.
 //   - Tamper-evident. Every row carries prev_hash/entry_hash, chaining each entry
 //     to the one before it. DetectAuditTampering walks the chain, so deleting a
@@ -371,7 +371,7 @@ func ProbeAuditChain(dsn string) (entries int, brk *AuditChainBreak, err error) 
 }
 
 // PurgeAudit deletes entries older than the cutoff. This is the ONLY sanctioned
-// way to remove ledger rows: it flips chimera.audit_purge for the transaction so
+// way to remove ledger rows: it flips kestrel.audit_purge for the transaction so
 // the append-only trigger lets the delete through, and it requires the caller
 // (a retention job or an operator) to be explicit about the cutoff.
 func (d *DB) PurgeAudit(before time.Time) (int64, error) {
@@ -380,7 +380,7 @@ func (d *DB) PurgeAudit(before time.Time) (int64, error) {
 		return 0, err
 	}
 	defer tx.Rollback() //nolint:errcheck
-	if _, err := tx.Exec(`SET LOCAL chimera.audit_purge = 'on'`); err != nil {
+	if _, err := tx.Exec(`SET LOCAL kestrel.audit_purge = 'on'`); err != nil {
 		return 0, err
 	}
 	res, err := tx.Exec(`DELETE FROM operator_audit WHERE ts < $1`, before)

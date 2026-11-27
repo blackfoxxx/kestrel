@@ -29,7 +29,7 @@ import (
 
 // Mullvad egress. The design is ported from the working sentinel-vpn setup:
 //
-//	CHIMERA ──global_proxy──> sing-box :7890 (per-target rules) / :7891 (force)
+//	KESTREL ──global_proxy──> sing-box :7890 (per-target rules) / :7891 (force)
 //	                                │
 //	                                └──> gluetun :8888 ──> Mullvad WireGuard
 //

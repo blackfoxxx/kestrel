@@ -2,7 +2,7 @@
 # =============================================================================
 # Admin password reset script
 #
-# The login username is fixed as CHIMERA; the password is stored as a bcrypt hash in
+# The login username is fixed as KESTREL; the password is stored as a bcrypt hash in
 # the auth.password_hash key of the settings table. This script uses pgcrypto to
 # generate the bcrypt hash in-database — compatible with the backend (x/crypto/bcrypt).
 #
@@ -124,7 +124,7 @@ info "deployment mode: $MODE"
 
 # ---- Collect the new password -------------------------------------------------
 if [[ -z "$NEWPASS" ]]; then
-  read -r -s -p "Enter new password (username is fixed as CHIMERA): " NEWPASS; echo >&2
+  read -r -s -p "Enter new password (username is fixed as KESTREL): " NEWPASS; echo >&2
   [[ -n "$NEWPASS" ]] || die "password cannot be empty"
   read -r -s -p "Enter again to confirm: " NEWPASS2; echo >&2
   [[ "$NEWPASS" == "$NEWPASS2" ]] || die "the two entries do not match"
@@ -236,4 +236,4 @@ else
 fi
 
 unset KESTREL_RESET_NEWPASS
-echo "✓ Admin password has been reset. Log in with username CHIMERA + the new password (no service restart needed)."
+echo "✓ Admin password has been reset. Log in with username KESTREL + the new password (no service restart needed)."

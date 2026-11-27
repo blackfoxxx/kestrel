@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-command snapshot of everything CHIMERA needs to come back after a reboot,
+# One-command snapshot of everything KESTREL needs to come back after a reboot,
 # a disk failure, or a bad upgrade.
 #
 # What is in a snapshot and why:
@@ -20,19 +20,19 @@
 #   MANIFEST       sha256 of every file, git HEAD, DB row counts, versions.
 #
 # Usage: scripts/backup.sh [destination]
-#   default destination: ${CHIMERA_BACKUP_DIR:-$HOME/backups/chimera}
-# Env: CHIMERA_BACKUP_KEEP (default 14 snapshots)
+#   default destination: ${KESTREL_BACKUP_DIR:-$HOME/backups/kestrel}
+# Env: KESTREL_BACKUP_KEEP (default 14 snapshots)
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
 
-DEST="${1:-${CHIMERA_BACKUP_DIR:-$HOME/backups/chimera}}"
-KEEP="${CHIMERA_BACKUP_KEEP:-14}"
+DEST="${1:-${KESTREL_BACKUP_DIR:-$HOME/backups/kestrel}}"
+KEEP="${KESTREL_BACKUP_KEEP:-14}"
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
 OUT="$DEST/$STAMP"
-DB="${POSTGRES_DB:-chimera}"
-DBUSER="${POSTGRES_USER:-chimera}"
+DB="${POSTGRES_DB:-kestrel}"
+DBUSER="${POSTGRES_USER:-kestrel}"
 
 say() { printf '%s\n' "$*"; }
 die() { printf 'backup: %s\n' "$*" >&2; exit 1; }
@@ -54,11 +54,11 @@ say "snapshot: $OUT"
 # 65k rows and 14 GB on this deployment because every row keeps the full prompt
 # and completion bodies — and nothing in it is needed to resume an engagement.
 # The schema is still dumped, so a restore recreates an empty table. Set
-# CHIMERA_BACKUP_FULL=1 for a complete dump (it is measured in minutes and GB).
+# KESTREL_BACKUP_FULL=1 for a complete dump (it is measured in minutes and GB).
 DUMP_ARGS=(-Fc --lock-wait-timeout=30s)
-if [[ "${CHIMERA_BACKUP_FULL:-0}" != "1" ]]; then
+if [[ "${KESTREL_BACKUP_FULL:-0}" != "1" ]]; then
   DUMP_ARGS+=(--exclude-table-data=llm_records)
-  say "  note             llm_records data excluded (telemetry; CHIMERA_BACKUP_FULL=1 to include)"
+  say "  note             llm_records data excluded (telemetry; KESTREL_BACKUP_FULL=1 to include)"
 fi
 
 # The nightly run must not fail just because the app is down (a reboot, a bad
@@ -96,7 +96,7 @@ say "  skills.tar.gz    $(du -h "$OUT/skills.tar.gz" | cut -f1)"
 # The operator's own credentials live outside the repo: the API bearer token and
 # the admin password. Without them a restored platform is up but you cannot log in
 # (the reboot cost exactly that). 0600 inside a 0700 snapshot directory.
-CRED_DIR="${CHIMERA_CRED_DIR:-$HOME/.config/chimera}"
+CRED_DIR="${KESTREL_CRED_DIR:-$HOME/.config/kestrel}"
 if [[ -d "$CRED_DIR" ]]; then
   tar -C "$(dirname "$CRED_DIR")" -czf "$OUT/credentials.tar.gz" "$(basename "$CRED_DIR")" \
     && chmod 600 "$OUT/credentials.tar.gz" \
@@ -118,7 +118,7 @@ COUNTS="$(docker compose exec -T postgres psql -U "$DBUSER" -d "$DB" -t -A -F' '
   echo "created_at: $STAMP"
   echo "git_head:   $HEAD_REV"
   echo "database:   $COUNTS"
-  echo "image:      $(docker image inspect chimera:local --format '{{.Id}}' 2>/dev/null || echo none)"
+  echo "image:      $(docker image inspect kestrel:local --format '{{.Id}}' 2>/dev/null || echo none)"
   echo
   echo "sha256:"
   ( cd "$OUT" && sha256sum pg.dump keys.tar.gz data.tar.gz skills.tar.gz 2>/dev/null; \

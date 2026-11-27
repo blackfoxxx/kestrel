@@ -159,10 +159,10 @@ func samePath(a, b string) bool {
 	return a == b
 }
 
-// signJWT issues a 7-day HS256 token for the admin user (username "CHIMERA", see the login handler).
+// signJWT issues a 7-day HS256 token for the admin user (username "KESTREL", see the login handler).
 func signJWT(key []byte) (string, error) {
 	return jwt.NewWithClaims(jwt.SigningMethodHS256, jwt.RegisteredClaims{
-		Subject:   "CHIMERA",
+		Subject:   "KESTREL",
 		ExpiresAt: jwt.NewNumericDate(time.Now().Add(jwtTTL)),
 		IssuedAt:  jwt.NewNumericDate(time.Now()),
 	}).SignedString(key)
@@ -434,7 +434,7 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request, getSetting func(s
 		writeErr(w, 400, "Invalid request format")
 		return
 	}
-	if req.Username != "CHIMERA" {
+	if req.Username != "KESTREL" {
 		s.auditWrite(&db.AuditEntry{
 			Channel: auditChannelAuth, Action: "auth.login", Target: ip, Outcome: "denied",
 			Error:  "bad credentials",

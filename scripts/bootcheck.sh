@@ -28,8 +28,8 @@ cd "$REPO"
 QUIET=0
 [[ "${1:-}" == "--quiet" ]] && QUIET=1
 
-URL="${CHIMERA_URL:-http://127.0.0.1:8793}"
-TOKEN_FILE="${CHIMERA_TOKEN_FILE:-$HOME/.config/chimera/token}"
+URL="${KESTREL_URL:-http://127.0.0.1:8787}"
+TOKEN_FILE="${KESTREL_TOKEN_FILE:-$HOME/.config/kestrel/token}"
 TOKEN=""
 [[ -r "$TOKEN_FILE" ]] && TOKEN="$(cat "$TOKEN_FILE")"
 
@@ -50,7 +50,7 @@ api() { # api <method> <path> [body]
   fi
 }
 
-say "CHIMERA boot check — $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
+say "KESTREL boot check — $(date -u '+%Y-%m-%dT%H:%M:%SZ')"
 
 # 1. container + health ----------------------------------------------------
 status="$(docker inspect kestrel-server-1 --format '{{.State.Status}}' 2>/dev/null || echo missing)"
@@ -156,7 +156,7 @@ else
 fi
 
 # 8. database --------------------------------------------------------------
-counts="$(docker compose exec -T postgres psql -U "${POSTGRES_USER:-chimera}" -d "${POSTGRES_DB:-chimera}" -t -A -c \
+counts="$(docker compose exec -T postgres psql -U "${POSTGRES_USER:-kestrel}" -d "${POSTGRES_DB:-kestrel}" -t -A -c \
   "select (select count(*) from tasks)||' tasks / '||(select count(*) from exploration_nodes where kind='intent')||' intents';" 2>/dev/null | head -1)"
 [[ -n "$counts" ]] && ok "database: $counts" || bad "database unreachable"
 

@@ -10,7 +10,7 @@ metadata:
 
 Part of the CVE knowledge base skill. Read this before opening a category: it fixes the
 order of work, the evidence standard, and how a confirmed vulnerability is written into
-CHIMERA's report. No specific CVEs here.
+KESTREL's report. No specific CVEs here.
 
 ## Order of work
 
@@ -36,7 +36,7 @@ exploit → forensics → cleanup**
 3. **Every conclusion carries a minimal reproducible proof:** one command and one raw
    response, as text. Screenshots and a scanner's "vulnerable" banner are not evidence.
 
-## Severity (the values CHIMERA reports use)
+## Severity (the values KESTREL reports use)
 
 | Situation | severity |
 |---|---|
@@ -49,7 +49,7 @@ CVSS in an entry is a reference; the reported severity follows this table. On co
 this table wins. A money-flow issue is **critical** even when CVSS computes 8.x, and the
 write-up must say whether the state change was actually proven to reach funds.
 
-## Writing the finding into CHIMERA
+## Writing the finding into KESTREL
 
 A confirmed vulnerability is recorded with the platform's own tools, not with a shell
 one-liner:
@@ -70,7 +70,7 @@ say so in the intent's result and move on — a false positive costs more than a
 
 ## Working the engagement, not a checklist
 
-CHIMERA runs a goal graph, not a fixed pipeline. Each round:
+KESTREL runs a goal graph, not a fixed pipeline. Each round:
 
 1. Read the intent you were given and the "what is already dead" block: it lists what
    this engagement has already ruled out. Do not re-run a dead technique.

@@ -247,7 +247,7 @@ func e2eHTTPClient(t *testing.T, apiBase string) *http.Client {
 // e2eLogin 登录活动 KESTREL 取 access token。
 func e2eLogin(t *testing.T, hc *http.Client, apiBase, pass string) string {
 	t.Helper()
-	body := fmt.Sprintf(`{"username":"CHIMERA","password":%q}`, pass)
+	body := fmt.Sprintf(`{"username":"KESTREL","password":%q}`, pass)
 	req, _ := http.NewRequest("POST", apiBase+"/api/auth/login", strings.NewReader(body))
 	req.Header.Set("Content-Type", "application/json")
 	resp, err := hc.Do(req)

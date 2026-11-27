@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Redeploy CHIMERA without destroying work that is already running.
+# Redeploy KESTREL without destroying work that is already running.
 #
 # A rebuild + `up -d --force-recreate` sends SIGTERM to the backend. Since the
 # shutdown drain landed, the backend stops claiming work and waits for the runs in
@@ -16,14 +16,14 @@
 #   scripts/redeploy.sh --force            # restart even with a chat running
 #
 # Env:
-#   CHIMERA_URL    default http://127.0.0.1:8793
-#   CHIMERA_TOKEN  bearer token; or put it in $HOME/.config/chimera/token
+#   KESTREL_URL    default http://127.0.0.1:8787
+#   KESTREL_TOKEN  bearer token; or put it in $HOME/.config/kestrel/token
 set -uo pipefail
 
-URL="${CHIMERA_URL:-http://127.0.0.1:8793}"
+URL="${KESTREL_URL:-http://127.0.0.1:8787}"
 COMPOSE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-TOKEN="${CHIMERA_TOKEN:-}"
-[[ -z "$TOKEN" && -r "$HOME/.config/chimera/token" ]] && TOKEN="$(cat "$HOME/.config/chimera/token")"
+TOKEN="${KESTREL_TOKEN:-}"
+[[ -z "$TOKEN" && -r "$HOME/.config/kestrel/token" ]] && TOKEN="$(cat "$HOME/.config/kestrel/token")"
 
 CHECK_ONLY=0 FORCE=0 PAUSE=0 WAIT_SECS=0 BUILD=1
 while [[ $# -gt 0 ]]; do
@@ -40,7 +40,7 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$TOKEN" ]]; then
-  echo "no token: set CHIMERA_TOKEN or write it to \$HOME/.config/chimera/token" >&2
+  echo "no token: set KESTREL_TOKEN or write it to \$HOME/.config/kestrel/token" >&2
   exit 2
 fi
 
@@ -53,19 +53,19 @@ import json,sys
 d=json.load(sys.stdin); rows=d if isinstance(d,list) else d.get("tasks",[])
 live=[t for t in rows if t.get("status") in ("running","paused")]
 for t in live: print(t["id"], t["status"], t.get("in_flight") or 0, (t.get("name") or "")[:28])
-' > /tmp/.chimera_redeploy_tasks || { echo "cannot read /api/tasks" >&2; exit 1; }
+' > /tmp/.kestrel_redeploy_tasks || { echo "cannot read /api/tasks" >&2; exit 1; }
   while read -r id status inflight name; do
     [[ -z "$id" ]] && continue
     chat=$(api "$URL/api/tasks/$id/chat/status" | python3 -c 'import json,sys;print("yes" if json.load(sys.stdin).get("running") else "no")' 2>/dev/null)
     printf '  task %-4s %-8s in_flight=%-2s chat=%-3s %s\n' "$id" "$status" "$inflight" "$chat" "$name"
     [[ "$chat" == "yes" ]] && BUSY_CHAT=1
     [[ "$(echo "$inflight" | tr -dc 0-9)" != "0" ]] && BUSY_WORK=1
-  done < /tmp/.chimera_redeploy_tasks
+  done < /tmp/.kestrel_redeploy_tasks
 }
 
 BUSY_CHAT=0
 BUSY_WORK=0
-echo "CHIMERA at $URL"
+echo "KESTREL at $URL"
 echo "running work:"
 report
 echo
@@ -95,7 +95,7 @@ if [[ $BUSY_WORK -eq 1 && $FORCE -eq 0 && $PAUSE -eq 1 ]]; then
   while read -r id status inflight name; do
     [[ -z "$id" || "$status" != "running" ]] && continue
     if api -X POST "$URL/api/tasks/$id/pause" >/dev/null; then PAUSED+=("$id"); fi
-  done < /tmp/.chimera_redeploy_tasks
+  done < /tmp/.kestrel_redeploy_tasks
   echo "paused ${#PAUSED[@]} task(s) to let in-flight intents drain"
   for _ in $(seq 1 24); do
     sleep 5

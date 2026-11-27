@@ -32,7 +32,7 @@ var version = "dev"
 // part of this build. Renaming the platform changes this line like any other
 // brand text.
 const banner = `
-  CHIMERA
+  KESTREL
   agentic penetration-testing platform
 `
 
@@ -151,7 +151,7 @@ func run() int {
 	}
 
 	go func() {
-		log.Printf("CHIMERA %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
+		log.Printf("KESTREL %s backend listening on %s (data=%s, workers=%d)", version, *addr, *dataDir, mgr.Workers())
 		if err := httpSrv.ListenAndServe(); err != nil && err != http.ErrServerClosed {
 			log.Fatalf("serve: %v", err)
 		}

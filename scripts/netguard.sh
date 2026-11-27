@@ -8,12 +8,12 @@
 # IPv4: no addr found", and only a restart brought it back).
 #
 # So two independent repairs:
-#   1. the host Mullvad tunnel is torn down if it is up (CHIMERA's container is
+#   1. the host Mullvad tunnel is torn down if it is up (KESTREL's container is
 #      the only VPN that should be carrying traffic);
 #   2. if the tailnet stays offline for OFFLINE_GRACE seconds with no host tunnel,
 #      tailscaled is restarted, at most once every RESTART_COOLDOWN seconds.
 #
-# This never touches CHIMERA's own egress: it only speaks to the host `mullvad`
+# This never touches KESTREL's own egress: it only speaks to the host `mullvad`
 # CLI and to tailscaled. Targets scanned through kestrel-vpn are unaffected.
 #
 # Install (root): see scripts/install-netguard.sh

@@ -343,7 +343,7 @@ func TestMullvadTokenExchangeAndDeviceRegistration(t *testing.T) {
 				return
 			}
 			w.WriteHeader(http.StatusCreated)
-			_, _ = io.WriteString(w, `{"id":"dev-1","name":"chimera","pubkey":"`+body.PubKey+`",`+
+			_, _ = io.WriteString(w, `{"id":"dev-1","name":"kestrel","pubkey":"`+body.PubKey+`",`+
 				`"ipv4_address":"10.64.0.7/32","ipv6_address":"fc00:bbbb::7/128","hijack_dns":false}`)
 		default:
 			w.WriteHeader(http.StatusNotFound)

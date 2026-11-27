@@ -350,7 +350,7 @@ func (s *Server) exportAudit(w http.ResponseWriter, r *http.Request) {
 	}
 	f.BeforeID = 0
 	f.Limit = 1000
-	name := fmt.Sprintf("chimera-audit-%s.csv", time.Now().UTC().Format("20060102-150405"))
+	name := fmt.Sprintf("kestrel-audit-%s.csv", time.Now().UTC().Format("20060102-150405"))
 	w.Header().Set("Content-Type", "text/csv; charset=utf-8")
 	w.Header().Set("Content-Disposition", `attachment; filename="`+name+`"`)
 	_, _ = w.Write([]byte("id,ts,actor,channel,action,task_id,intent_id,target,outcome,error,args_sha256,detail\n"))

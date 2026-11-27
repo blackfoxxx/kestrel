@@ -123,7 +123,7 @@ func purgeAuditTestRows(t *testing.T, d *DB, marker string) {
 		t.Fatalf("begin: %v", err)
 	}
 	defer tx.Rollback() //nolint:errcheck
-	if _, err := tx.Exec(`SET LOCAL chimera.audit_purge = 'on'`); err != nil {
+	if _, err := tx.Exec(`SET LOCAL kestrel.audit_purge = 'on'`); err != nil {
 		t.Fatalf("set purge: %v", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM operator_audit WHERE error=$1`, marker); err != nil {
@@ -141,7 +141,7 @@ func purgeAuditTestRowByID(t *testing.T, d *DB, id int64) {
 		t.Fatalf("begin: %v", err)
 	}
 	defer tx.Rollback() //nolint:errcheck
-	if _, err := tx.Exec(`SET LOCAL chimera.audit_purge = 'on'`); err != nil {
+	if _, err := tx.Exec(`SET LOCAL kestrel.audit_purge = 'on'`); err != nil {
 		t.Fatalf("set purge: %v", err)
 	}
 	if _, err := tx.Exec(`DELETE FROM operator_audit WHERE id=$1`, id); err != nil {

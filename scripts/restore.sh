@@ -20,7 +20,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$REPO"
 
-DEST="${CHIMERA_BACKUP_DIR:-$HOME/backups/chimera}"
+DEST="${KESTREL_BACKUP_DIR:-$HOME/backups/kestrel}"
 SRC="${1:-}"
 APPLY=0
 [[ "${2:-}" == "--yes" || "${1:-}" == "--yes" ]] && APPLY=1
@@ -47,7 +47,7 @@ Would now:
   1. docker compose stop server
   2. move data/ and keys/ aside (data.pre-restore-<stamp>, keys.pre-restore-<stamp>)
   3. untar keys/, data/, skills/ and the operator credentials
-  4. pg_restore --clean --if-exists pg.dump into the ${POSTGRES_DB:-chimera} database
+  4. pg_restore --clean --if-exists pg.dump into the ${POSTGRES_DB:-kestrel} database
   5. docker compose up -d server, wait for health, run scripts/bootcheck.sh
   6. leave the git bundle at $SRC/repo.bundle for history recovery
 
@@ -57,8 +57,8 @@ EOF
 fi
 
 STAMP="$(date -u +%Y%m%dT%H%M%SZ)"
-DB="${POSTGRES_DB:-chimera}"
-DBUSER="${POSTGRES_USER:-chimera}"
+DB="${POSTGRES_DB:-kestrel}"
+DBUSER="${POSTGRES_USER:-kestrel}"
 
 echo "stopping the app…"
 docker compose stop server >/dev/null
@@ -76,7 +76,7 @@ tar -C . -xzpf "$SRC/skills.tar.gz"
 # Operator credentials (API token, admin password). They live outside the repo, so
 # they are restored to their own directory, never into the checkout.
 if [[ -f "$SRC/credentials.tar.gz" ]]; then
-  CRED_DIR="${CHIMERA_CRED_DIR:-$HOME/.config/chimera}"
+  CRED_DIR="${KESTREL_CRED_DIR:-$HOME/.config/kestrel}"
   mkdir -p "$(dirname "$CRED_DIR")"
   tar -C "$(dirname "$CRED_DIR")" -xzpf "$SRC/credentials.tar.gz"
   echo "credentials restored to $CRED_DIR"
@@ -92,7 +92,7 @@ docker compose exec -T postgres pg_restore --clean --if-exists --no-owner -U "$D
 echo "starting the app…"
 docker compose up -d server >/dev/null
 for _ in $(seq 1 60); do
-  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8793/api/health 2>/dev/null || echo 000)"
+  code="$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8787/api/health 2>/dev/null || echo 000)"
   [[ "$code" == "200" ]] && break
   sleep 2
 done
@@ -100,6 +100,6 @@ echo "health: $code"
 
 echo
 echo "restore complete. The previous state is at data.pre-restore-$STAMP / keys.pre-restore-$STAMP."
-echo "Repository history (if .git is gone): git clone $SRC/repo.bundle /home/aj/CHIMERA-history"
+echo "Repository history (if .git is gone): git clone $SRC/repo.bundle ${HOME:-~}/KESTREL-history"
 echo
 "$REPO/scripts/bootcheck.sh"

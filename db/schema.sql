@@ -1672,16 +1672,16 @@ CREATE INDEX IF NOT EXISTS idx_operator_audit_task ON operator_audit(task_id, id
 CREATE INDEX IF NOT EXISTS idx_operator_audit_ts   ON operator_audit(ts DESC);
 
 -- Append-only guard. A retention purge must opt in per transaction with
--- SET LOCAL chimera.audit_purge = 'on'; everything else is rejected, so an
+-- SET LOCAL kestrel.audit_purge = 'on'; everything else is rejected, so an
 -- application bug or a stray migration cannot rewrite history.
 CREATE OR REPLACE FUNCTION operator_audit_immutable() RETURNS trigger AS $$
 BEGIN
-    IF current_setting('chimera.audit_purge', true) = 'on' THEN
+    IF current_setting('kestrel.audit_purge', true) = 'on' THEN
         IF TG_OP = 'TRUNCATE' THEN RETURN NULL; END IF;
         IF TG_OP = 'DELETE' THEN RETURN OLD; END IF;
         RETURN NEW;
     END IF;
-    RAISE EXCEPTION 'operator_audit is append-only: % rejected (a retention purge must set chimera.audit_purge=on)', TG_OP;
+    RAISE EXCEPTION 'operator_audit is append-only: % rejected (a retention purge must set kestrel.audit_purge=on)', TG_OP;
 END;
 $$ LANGUAGE plpgsql;
 

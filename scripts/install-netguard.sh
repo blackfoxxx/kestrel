@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Install the CHIMERA netguard as a root systemd timer.
+# Install the KESTREL netguard as a root systemd timer.
 #
 #   sudo scripts/install-netguard.sh                    # install + enable
 #   sudo scripts/install-netguard.sh --restart-tailscaled  # also fix the tailnet now

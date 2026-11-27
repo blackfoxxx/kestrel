@@ -1,6 +1,5 @@
 [Unit]
-Description=CHIMERA netguard (host VPN and tailnet)
-Documentation=file:///home/aj/CHIMERA/docs/surviving-a-reboot.md
+Description=KESTREL netguard (host VPN and tailnet)
 # Runs once at a time; the timer drives it.
 After=network-online.target
 

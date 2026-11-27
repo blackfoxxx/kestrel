@@ -3,11 +3,11 @@ import packageJson from "../../package.json";
 const currentYear = new Date().getFullYear();
 
 export const APP_CONFIG = {
-  name: "CHIMERA",
+  name: "KESTREL",
   version: packageJson.version,
-  copyright: `© ${currentYear}, CHIMERA.`,
+  copyright: `© ${currentYear}, KESTREL.`,
   meta: {
-    title: "CHIMERA — Autonomous Penetration Testing Console",
+    title: "KESTREL — Autonomous Penetration Testing Console",
     description: "Console for the LLM-driven autonomous penetration testing system",
   },
 };

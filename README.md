@@ -2,7 +2,9 @@
 
 <img src="logo.png" width="150" alt="logo">
 
-# Agentic penetration-testing platform
+# KESTREL
+
+### Agentic penetration-testing platform
 
 > An autonomous, multi-agent offensive-security platform: a Go backend and a
 > Next.js frontend over PostgreSQL. Recon, exploitation, intranet pivoting,
@@ -13,10 +15,18 @@ Go · Next.js · PostgreSQL · AGPL-3.0
 
 </div>
 
-> **The name is a placeholder.** This build carries a neutral internal identity
-> (`kestrel` / `KESTREL_` / module `kestrel`) so that it inherits no third-party
-> signature. See [Renaming the platform](#renaming-the-platform) to put your own
-> brand on it in one command.
+> **Provenance.** KESTREL is an updated, heavily modified version of the ARTEX
+> project (AGPL-3.0), with no ARTEX identity left in the build. The ARTEX core —
+> the planner/worker engine, the exploration and asset graphs, the approval flow
+> and traffic capture — is the foundation. Everything around it was added or
+> rewritten here: per-target egress with Mullvad and a netguard, automatic
+> leaked-credential discovery and validation, intranet operations (sessions,
+> tunnels, staging, credential store), the autonomous-loop brakes and verifier,
+> the hash-chained audit ledger, 92 skills, the English UI and the deployment
+> tooling. The subsystem-by-subsystem diff is in [COMPARISON.md](COMPARISON.md).
+>
+> The name is still yours to change: one command, see
+> [Renaming the platform](#renaming-the-platform).
 
 ---
 
@@ -79,6 +89,49 @@ is a real engagement.
 |---|---|
 | ![System logs](screenshots/logs.png) | |
 
+## Example findings
+
+Real results from authorized engagements, with every identifier removed:
+hostnames, domains, IPs, accounts, secrets and customer data are replaced. The
+severity and the mechanism are as recorded; the wording is paraphrased. The
+common thread is the one that matters after the first shell — what a single
+weak host gives an operator next.
+
+**Critical — unauthenticated command injection on an internet-facing appliance.**
+A parameter on the appliance's check endpoint ran shell commands as the web user,
+unauthenticated, and returned stdout. Proof was `id` plus a read of the local
+application database: an entry point with no credentials at all.
+
+**High — service account with `sudo NOPASSWD` on the VPN hub.**
+The shell above reached an internal host running the VPN hub; its unprivileged
+service account could run `/bin/cat` as root. That is a file-read primitive over
+the whole filesystem — including the root SSH key and `/etc/shadow` — so a web
+shell on one host became root on the hop that every peer trusts.
+
+**High — credentials harvested from shared hosting.**
+From the same low-privilege shell, credentials in co-hosted tenants' `config.php`
+files opened the local MySQL server: 17 merchant databases, roughly 167k orders
+and payment-gateway secrets, readable from one weak account.
+
+**High — unauthenticated Elasticsearch with cleartext credentials.**
+An internal log store answered anonymous queries: 180 indices, about 110 million
+documents, including cleartext service credentials. A log archive is a
+credential mine for the next hop.
+
+**High — weak root credential on a virtualization API.**
+An internet-exposed hypervisor API accepted a weak root password and returned a
+ticket with clone, backup and snapshot rights: one API call away from every guest
+on the node.
+
+**Medium — debug console leaking plaintext portal credentials.**
+A framework debug console was publicly reachable and its data API returned
+request/response telemetry, including plaintext portal credentials and the user
+directory.
+
+Each was recorded with reproducible evidence (the request or command, its output,
+and the affected asset) and kept in the finding, asset and exploration graphs, so
+the next round starts from the last confirmed hop instead of rediscovering it.
+
 ## Approval record details
 
 The global "Approval Records", the in-task "Interception Approvals", and the approval cards in conversations all support expanding to view details. The display structure references the
@@ -111,15 +164,15 @@ Sync asset data directly from a **ScopeSentry** instance (MCP integration), avoi
 ### Option 1: one command (recommended)
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blackfoxxx/chimera/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/blackfoxxx/kestrel/main/install.sh | bash
 ```
 
-The script does not need a checkout: it clones `blackfoxxx/chimera` into
+The script does not need a checkout: it clones `blackfoxxx/kestrel` into
 `./kestrel` (or `--dir`), writes `.env`, and brings the stack up. On a fork or a
 mirror, pass the repository explicitly:
 
 ```bash
-curl -fsSL .../install.sh | bash -s -- --repo blackfoxxx/chimera
+curl -fsSL .../install.sh | bash -s -- --repo blackfoxxx/kestrel
 ```
 
 Options: `--method docker|release|local|image`, `--dir PATH`, `--version vX.Y.Z`,
@@ -128,7 +181,7 @@ Options: `--method docker|release|local|image`, `--dir PATH`, `--version vX.Y.Z`
 - `--method release` downloads the prebuilt binary for this OS/arch from the
   latest release.
 - `--method image` pulls the multi-arch container image published to
-  `ghcr.io/blackfoxxx/chimera` on every tag and starts it with compose. No Go, Node or
+  `ghcr.io/blackfoxxx/kestrel` on every tag and starts it with compose. No Go, Node or
   C compiler on the host — just Docker. The image is built on GitHub's runners,
   so it does not depend on anyone's machine or tailnet.
 
@@ -154,7 +207,7 @@ use a reverse proxy or an SSH tunnel.
 ### Option 2: from a checkout
 
 ```bash
-git clone https://github.com/blackfoxxx/chimera.git kestrel
+git clone https://github.com/blackfoxxx/kestrel.git kestrel
 cd kestrel
 ./install.sh                 # asks: docker / release / local
 ```
@@ -168,7 +221,7 @@ docker compose up -d --build
 ```
 
 > By default the image is built locally from this checkout. A tagged release also
-> publishes `ghcr.io/blackfoxxx/chimera` (amd64 + arm64); `./install.sh --method image`
+> publishes `ghcr.io/blackfoxxx/kestrel` (amd64 + arm64); `./install.sh --method image`
 > pulls that instead.
 
 The image already includes common tooling (ripgrep/curl/vim/npm/nmap…); `./skills`
@@ -182,7 +235,7 @@ stable aliases (`kestrel-linux-amd64.zip`, `kestrel-linux-arm64.zip`,
 `kestrel` + `start.sh` (`start.bat` on Windows) + `skills/` + `config.example.json`:
 
 ```bash
-curl -fLO https://github.com/blackfoxxx/chimera/releases/latest/download/kestrel-linux-amd64.zip
+curl -fLO https://github.com/blackfoxxx/kestrel/releases/latest/download/kestrel-linux-amd64.zip
 unzip kestrel-linux-amd64.zip && cd kestrel-*/
 cp config.example.json config.json   # fill in the database connection
 ./start.sh                           # → http://localhost:8787
@@ -236,7 +289,7 @@ scripts/backup.sh --keep 7             # db only, keep 7
 Restore a dump into a running stack:
 
 ```bash
-gunzip -c backups/chimera-<db>-<timestamp>.sql.gz | docker compose exec -T postgres \
+gunzip -c backups/kestrel-<db>-<timestamp>.sql.gz | docker compose exec -T postgres \
   psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"
 ```
 
@@ -267,7 +320,7 @@ curl -b kestrel_token=$TOKEN http://127.0.0.1:8787/api/audit-log/export > engage
 
 `kestrel doctor` reports the ledger size and chain status as part of preflight.
 Retention is deliberate: `DELETE`/`UPDATE`/`TRUNCATE` are rejected by a database
-trigger unless the deleting transaction sets `chimera.audit_purge = 'on'`, so a
+trigger unless the deleting transaction sets `kestrel.audit_purge = 'on'`, so a
 purge is always an explicit act.
 
 **Per-task cost budget.** `task_cost_budget_eur` sets a ceiling on what one task
@@ -485,11 +538,11 @@ If you already have a WireGuard config rather than an account number, expand
 - The router owns `:7890` / `:7891` and gluetun publishes `:8888`, all on
   loopback. Two stacks cannot both own those ports — if you are already running
   the standalone `~/sentinel-vpn` setup, either stop it before connecting here, or
-  move CHIMERA's stack aside with `KESTREL_VPN_HTTP_PORT` / `KESTREL_VPN_RULES_PORT` /
+  move KESTREL's stack aside with `KESTREL_VPN_HTTP_PORT` / `KESTREL_VPN_RULES_PORT` /
   `KESTREL_VPN_FORCE_PORT` and point `global_proxy` at the new router. You can also
   keep Sentinel entirely and just use **Verify an egress path** with
   `http://127.0.0.1:8888` to prove that proxy really is Mullvad without handing
-  CHIMERA the tunnel.
+  KESTREL the tunnel.
 - `kestrel doctor` reports the configured mode and whether a key is present, so a
   half-configured tunnel is visible in preflight instead of at connect time.
 - Turning the VPN off restores whatever `global_proxy` was in place before the
@@ -540,7 +593,7 @@ removes one if it is found.
 
 ### Tailscale and other host VPN clients
 
-CHIMERA's tunnel is container-scoped: gluetun runs in its own network namespace,
+KESTREL's tunnel is container-scoped: gluetun runs in its own network namespace,
 the router listens on loopback, and only traffic that goes through that proxy is
 tunnelled. **No host route, DNS setting or firewall rule is changed**, so a host
 Tailscale (or WireGuard) interface keeps working while the card says connected —
@@ -903,7 +956,7 @@ signature. Two tokens cover the whole build:
 | `kestrel` | Go module path (`module kestrel`) and every import, the binary and `cmd/kestrel`, the cookie (`kestrel_token`), temp prefixes (`/tmp/.kestrel-*`), HMAC labels, user agent, the VPN container (`kestrel-vpn`), the netguard unit and its state paths, the compose project and Postgres volume, package names, the systemd unit |
 | `KESTREL` | environment-variable prefix (`KESTREL_PG_DSN`, `KESTREL_GATE`, …), display strings |
 
-A third token, `chimera`, is only the *visible* brand: the page title, the logo
+A third token, `kestrel`, is only the *visible* brand: the page title, the logo
 alt text, the login user name and the copyright line. It has no build
 dependencies, so it is the safe one to change by hand.
 
@@ -927,7 +980,7 @@ not a `sed`:
 ./scripts/rebrand.py --from kestrel --to acme --prefix-from KESTREL --prefix-to ACME
 
 # 3. the visible brand
-./scripts/rebrand.py --from chimera --to acme --prefix-from CHIMERA --prefix-to ACME
+./scripts/rebrand.py --from kestrel --to acme --prefix-from KESTREL --prefix-to ACME
 ```
 
 Then rebuild everything, because a stale artifact keeps the old name:
@@ -945,21 +998,21 @@ embeds the old name it has to be regenerated, not patched. `screenshots/` and
 
 ## Publishing this repository
 
-This tree is published at `blackfoxxx/chimera`, and the values below are already
+This tree is published at `blackfoxxx/kestrel`, and the values below are already
 set. To publish a copy under another account or brand, change them once:
 
 | Placeholder | Where |
 |---|---|
-| `blackfoxxx/chimera` | `install.sh` (`KESTREL_REPO` default) and the install/update commands in this README |
-| `CHIMERA` | the visible brand: page title, logo alt text, login user name, copyright line |
+| `blackfoxxx/kestrel` | `install.sh` (`KESTREL_REPO` default) and the install/update commands in this README |
+| `KESTREL` | the visible brand: page title, logo alt text, login user name, copyright line |
 | `kestrel` | the internal identity (module, binary, cookie, env prefix); optional, see below |
 
 ```bash
 # 1. one-time: set the repository the installer should clone
-sed -i 's|^KESTREL_REPO=.*|KESTREL_REPO="blackfoxxx/chimera"|' install.sh
+sed -i 's|^KESTREL_REPO=.*|KESTREL_REPO="blackfoxxx/kestrel"|' install.sh
 
 # 2. one-time: brand it (see "Renaming the platform")
-./scripts/rebrand.py --from chimera --to yourbrand --prefix-from CHIMERA --prefix-to YOURBRAND
+./scripts/rebrand.py --from kestrel --to yourbrand --prefix-from KESTREL --prefix-to YOURBRAND
 ./scripts/brand-assets.py --text YOURBRAND      # regenerate the placeholder logo
 
 # 3. rebuild what embeds the UI, then commit
@@ -968,7 +1021,7 @@ npm --prefix web run build:static && ./build.sh
 git add -A && git commit -m "branding"
 
 # 4. push
-git remote add origin git@github.com:blackfoxxx/chimera.git
+git remote add origin git@github.com:blackfoxxx/kestrel.git
 git push -u origin main
 
 # 5. cut a release (the workflow builds and uploads the archives)
@@ -978,7 +1031,7 @@ git tag v1.0.0 && git push origin v1.0.0
 After step 5 the one-line install works:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/blackfoxxx/chimera/main/install.sh | bash
+curl -fsSL https://raw.githubusercontent.com/blackfoxxx/kestrel/main/install.sh | bash
 ```
 
 Repo settings worth setting by hand: a description and topics
