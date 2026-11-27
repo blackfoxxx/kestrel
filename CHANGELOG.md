@@ -62,6 +62,11 @@ over, is in [COMPARISON.md](COMPARISON.md).
 
 ### Fixed
 
+- The arm64 container image failed to build: bbot's `gowitness` module needs
+  Google Chrome, and Google ships no linux-arm64 Chrome, so its setup error
+  tripped the build's smoke-test guard. The guard now drops that one module on
+  arm64 (amd64 still proves it), so `docker compose up --build` and the
+  published multi-arch image build on both architectures.
 - A planner round that failed at the transport layer was retried with the same
   profile; it now moves the chain cursor.
 - Failover audit wording now names the real cause (kept failing / quota

@@ -95,14 +95,19 @@ RUN set -eux; \
 # preinstalled (--install-all-deps) so scans never need pip at runtime, which
 # would fail under a program's egress allowlist.
 ARG BBOT_VERSION=3.0.2
+# gowitness needs Google Chrome, and Google ships no linux-arm64 Chrome build, so
+# that module cannot set up on arm64 images. The smoke test below therefore drops
+# it there instead of failing the whole build; amd64 still proves it end to end.
 RUN set -eux; \
     python -m venv /opt/bbot; \
     /opt/bbot/bin/pip install --no-cache-dir "bbot==${BBOT_VERSION}"; \
     ln -s /opt/bbot/bin/bbot /usr/local/bin/bbot; \
     bbot -y --install-all-deps; \
     bbot --version >/dev/null; \
-    bbot --dry-run -t example.com -m wafw00f,paramminer_getparams,lightfuzz,sslcert,gowitness >/dev/null 2>&1 || true; \
-    bbot --dry-run -t example.com -m wafw00f,paramminer_getparams,lightfuzz,sslcert,gowitness --no-color >/tmp/bbot-dry.log 2>&1 || true; \
+    mods=wafw00f,paramminer_getparams,lightfuzz,sslcert; \
+    if [ "${TARGETARCH:-amd64}" = "amd64" ]; then mods="$mods,gowitness"; fi; \
+    bbot --dry-run -t example.com -m "$mods" >/dev/null 2>&1 || true; \
+    bbot --dry-run -t example.com -m "$mods" --no-color >/tmp/bbot-dry.log 2>&1 || true; \
     ! grep -qE "Installing|ERRR|CRITICAL" /tmp/bbot-dry.log || { cat /tmp/bbot-dry.log; exit 1; }
 
 
