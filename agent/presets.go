@@ -66,9 +66,9 @@ var providerPresets = []ProviderPreset{
 		Label:   "OpenRouter",
 		Format:  "openai",
 		BaseURL: "https://openrouter.ai/api/v1",
-		Models:  []string{"anthropic/claude-sonnet-4.5", "openai/gpt-5", "google/gemini-3-pro"},
+		Models:  []string{"openrouter/auto", "anthropic/claude-sonnet-4.5", "openai/gpt-5"},
 		KeyEnv:  []string{"OPENROUTER_API_KEY"},
-		Note:    "One key across hundreds of models; per-request provider routing and fallbacks are controlled by the model slug and the account's settings.",
+		Note:    "One key across hundreds of models. openrouter/auto lets the router pick; a concrete slug pins a provider. Fallbacks are configured on the account.",
 		DocsURL: "https://openrouter.ai/docs",
 	},
 	{

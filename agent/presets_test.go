@@ -34,8 +34,8 @@ func TestFromEnvGatewayPresets(t *testing.T) {
 		wantBase   string
 		wantModel  string
 	}{
-		{"openrouter", "OPENROUTER_API_KEY", "sk-or-1", llm.FormatOpenAI, "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.5"},
-		{"OpenRouter", "OPENROUTER_API_KEY", "sk-or-1", llm.FormatOpenAI, "https://openrouter.ai/api/v1", "anthropic/claude-sonnet-4.5"},
+		{"openrouter", "OPENROUTER_API_KEY", "sk-or-1", llm.FormatOpenAI, "https://openrouter.ai/api/v1", "openrouter/auto"},
+		{"OpenRouter", "OPENROUTER_API_KEY", "sk-or-1", llm.FormatOpenAI, "https://openrouter.ai/api/v1", "openrouter/auto"},
 		{"deepseek", "DEEPSEEK_API_KEY", "sk-ds-1", llm.FormatOpenAI, "https://api.deepseek.com/v1", "deepseek-chat"},
 		{"orca", "ORCAROUTER_API_KEY", "orca-1", llm.FormatOpenAI, "https://api.orcarouter.ai/v1", "orcarouter/auto"},
 		{"orcarouter", "ORCA_API_KEY", "orca-2", llm.FormatOpenAI, "https://api.orcarouter.ai/v1", "orcarouter/auto"},
@@ -77,7 +77,7 @@ func TestFromEnvInfersGatewayFromLoneKey(t *testing.T) {
 	if c.Format != llm.FormatOpenAI || !strings.Contains(c.BaseURL, "openrouter.ai") {
 		t.Fatalf("got format=%v base=%q, want openai/openrouter", c.Format, c.BaseURL)
 	}
-	if c.Model != "anthropic/claude-sonnet-4.5" {
+	if c.Model != "openrouter/auto" {
 		t.Fatalf("model=%q, want the preset default", c.Model)
 	}
 }

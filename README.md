@@ -293,7 +293,7 @@ lists them as one-click fills (it reads the same table from
 | OpenAI | `openai` | Chat Completions | `https://api.openai.com/v1` | `gpt-4o` | `OPENAI_API_KEY` |
 | OpenAI (Responses) | `openai-responses` | Responses API | `https://api.openai.com/v1` | `gpt-5` | `OPENAI_API_KEY` |
 | DeepSeek | `deepseek` | Chat Completions | `https://api.deepseek.com/v1` | `deepseek-chat` | `DEEPSEEK_API_KEY` |
-| OpenRouter | `openrouter` | Chat Completions | `https://openrouter.ai/api/v1` | `anthropic/claude-sonnet-4.5` | `OPENROUTER_API_KEY` |
+| OpenRouter | `openrouter` | Chat Completions | `https://openrouter.ai/api/v1` | `openrouter/auto` | `OPENROUTER_API_KEY` |
 | OrcaRouter | `orca` (`orcarouter`) | Chat Completions | `https://api.orcarouter.ai/v1` | `orcarouter/auto` | `ORCAROUTER_API_KEY` |
 | norefusal.ai (refusal-free) | `norefusal` | Chat Completions | `https://api.norefusal.ai/v1` | `qwen3.8-flash-next` | `NOREFUSAL_API_KEY` |
 | Ollama (local) | `ollama` | Chat Completions | `http://127.0.0.1:11434/v1` | `llama3.2` | none (keyless) |
@@ -304,7 +304,7 @@ lists them as one-click fills (it reads the same table from
 # any hosted gateway: one variable + its key
 export KESTREL_LLM_PROVIDER=openrouter
 export OPENROUTER_API_KEY=sk-or-...
-export KESTREL_LLM_MODEL=anthropic/claude-sonnet-4.5   # optional, overrides the preset
+export KESTREL_LLM_MODEL=anthropic/claude-sonnet-4.5   # optional; openrouter/auto is the default
 
 # DeepSeek: native API, reasoning model also available
 export KESTREL_LLM_PROVIDER=deepseek DEEPSEEK_API_KEY=sk-...

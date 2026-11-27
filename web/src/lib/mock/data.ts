@@ -3080,7 +3080,7 @@ export const llmPresets: LLMProviderPreset[] = [
     label: "OpenRouter",
     format: "openai",
     base_url: "https://openrouter.ai/api/v1",
-    models: ["anthropic/claude-sonnet-4.5", "openai/gpt-5"],
+    models: ["openrouter/auto", "anthropic/claude-sonnet-4.5"],
     key_env: ["OPENROUTER_API_KEY"],
     note: "One key across hundreds of models, with per-request routing.",
   },
