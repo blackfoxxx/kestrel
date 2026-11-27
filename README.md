@@ -58,7 +58,7 @@ deliberately left out and the limits of the comparison:
 
 ## Screens
 
-Captured from the built-in demo dataset (`NEXT_PUBLIC_MOCK=1`), so nothing here
+Captured from the built-in demo dataset , so nothing here
 is a real engagement.
 
 | Overview | Tasks |
