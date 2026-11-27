@@ -184,6 +184,9 @@ package_binary() {
     chmod +x "$package_root/start.sh"
   fi
   cp -R skills "$package_root/"
+  # The tool manifest and the systemd unit live here; `kestrel doctor` looks for
+  # the manifest relative to the executable, so ship it with the binary.
+  cp -R packaging "$package_root/"
   cp config.example.json "$package_root/"
   if [ -f README.md ]; then cp README.md "$package_root/"; fi
   (cd "$KESTREL_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
