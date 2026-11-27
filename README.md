@@ -1041,7 +1041,14 @@ vulnerability reporting under **Settings → Security**.
 
 ## References
 
-https://github.com/oritera/Cairn
+The exploration model follows the blackboard pattern popularised for this problem
+by [Cairn](https://github.com/oritera/Cairn) (AGPL-3.0): a shared board of
+confirmed **facts**, declared **intents** and human **hints** that workers extend
+as they go, instead of fixed agent roles and workflows. This is a conceptual
+acknowledgement — no Cairn code is used or vendored (Cairn is Python; this
+platform is Go). The exploration graph, the asset graph and the todolist that
+carries an attack chain across stateless wake-ups are this project's own
+implementation, inherited from the core described above.
 
 
 ## License and disclaimer
