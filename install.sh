@@ -7,7 +7,7 @@
 #   ./install.sh
 #
 #   # straight from the internet, no clone
-#   curl -fsSL https://raw.githubusercontent.com/OWNER/REPO/main/install.sh | bash
+#   curl -fsSL https://raw.githubusercontent.com/blackfoxxx/chimera/main/install.sh | bash
 #
 #   # unattended (CI, cloud-init)
 #   curl -fsSL .../install.sh | bash -s -- --yes --method docker
@@ -22,7 +22,7 @@
 set -euo pipefail
 
 # ── identity of the published repository (edit once, after you push) ─────────
-KESTREL_REPO="${KESTREL_REPO:-OWNER/REPO}"
+KESTREL_REPO="${KESTREL_REPO:-blackfoxxx/chimera}"
 
 KESTREL_DIR="${KESTREL_DIR:-./kestrel}"
 METHOD="${KESTREL_METHOD:-}"
@@ -53,7 +53,7 @@ Usage: install.sh [options]
                                   what to install (default: ask, or docker)
                                   image: pull the published container image
   --dir PATH                      where to put a fresh copy (default ./kestrel)
-  --repo OWNER/REPO               repository to download from
+  --repo blackfoxxx/chimera               repository to download from
   --version vX.Y.Z                release to install (default: latest)
                                   (KESTREL_RELEASE_BASE overrides the download host)
   -y, --yes                       accept defaults, never prompt
@@ -88,7 +88,7 @@ fi
 # When this script runs from a checkout, the repository is already known: read
 # it from origin so `./install.sh` needs no arguments after a plain git clone.
 detect_repo(){
-  [ "$KESTREL_REPO" = "OWNER/REPO" ] || return 0
+  [ "$KESTREL_REPO" = "blackfoxxx/chimera" ] || return 0
   [ -n "$ROOT" ] && [ -d "$ROOT/.git" ] || return 0
   local url
   url="$(git -C "$ROOT" remote get-url origin 2>/dev/null || true)"
@@ -100,10 +100,10 @@ detect_repo
 
 need_repo(){
   case "$KESTREL_REPO" in
-    ""|"OWNER/REPO"|*"<"*|*">"*)
+    ""|"blackfoxxx/chimera"|*"<"*|*">"*)
       die "no repository configured.
-  Pass it once:   ... | bash -s -- --repo your-user/your-repo
-  Or set KESTREL_REPO=your-user/your-repo in the environment,
+  Pass it once:   ... | bash -s -- --repo blackfoxxx/chimera
+  Or set KESTREL_REPO=blackfoxxx/chimera in the environment,
   or change the KESTREL_REPO default at the top of install.sh." ;;
   esac
 }
