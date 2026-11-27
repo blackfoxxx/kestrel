@@ -189,6 +189,11 @@ package_binary() {
   cp -R packaging "$package_root/"
   cp config.example.json "$package_root/"
   if [ -f README.md ]; then cp README.md "$package_root/"; fi
+  if [ -f CHANGELOG.md ]; then cp CHANGELOG.md "$package_root/"; fi
+  if [ -f COMPARISON.md ]; then cp COMPARISON.md "$package_root/"; fi
+  # A binary distribution of an AGPL work must carry the licence and the
+  # modification notice with it.
+  for f in LICENSE NOTICE; do [ -f "$f" ] && cp "$f" "$package_root/"; done
   (cd "$KESTREL_PACKAGE_DIR" && zip -q -r -9 "$(basename "$archive")" "$(basename "$package_root")")
   rm -rf "$package_root"
   ok "Release archive: $archive"

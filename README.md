@@ -20,6 +20,32 @@ Go · Next.js · PostgreSQL · AGPL-3.0
 
 ---
 
+## How it differs from the upstream release
+
+This tree is a superset of the last public release of the project it descends
+from (`v0.5.1`): nothing was removed, and the identity was changed so it inherits
+no third-party signature.
+
+| | 0.5.1 | this build |
+|---|---|---|
+| Bundled skills | 10 | 92 |
+| PostgreSQL tables | 53 | 63 |
+| Authenticated HTTP routes | 257 | 320 |
+| Go source | 368 files · 98k lines | 554 files · 142k lines |
+| New screens | — | Intranet, VPN, Audit |
+| New subsystems | — | leak-corpus discovery, per-target VPN egress, intranet pivoting, hash-chained audit ledger |
+
+The interesting part is not the counts but the loop they close: leaked
+credentials are discovered automatically and validated without the password
+reaching the model, target traffic can be pinned to a Mullvad exit per target
+while Tailscale keeps working, footholds become sessions, tunnels and staged
+payloads, every action lands in a verifiable audit chain, and findings are
+re-checked by a falsification agent before anyone writes them up.
+
+Subsystem by subsystem, with the files, routes and tools involved, plus what was
+deliberately left out and the limits of the comparison:
+**[COMPARISON.md](COMPARISON.md)**.
+
 ## Screens
 
 The UI is a single-page console: an overview dashboard (running tasks, exploration

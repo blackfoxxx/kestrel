@@ -4,6 +4,10 @@ All notable changes to this project are documented in this file. The format is
 based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this
 project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+This tree is a superset of the upstream `0.5.1` release; the
+subsystem-by-subsystem comparison, including what was deliberately not carried
+over, is in [COMPARISON.md](COMPARISON.md).
+
 ## [Unreleased]
 
 ### Added
