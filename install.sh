@@ -99,8 +99,11 @@ detect_repo(){
 detect_repo
 
 need_repo(){
+  # The default is the real repository now, so only an empty or clearly
+  # unfilled placeholder value is an error. Rejecting the default made the
+  # documented one-line install (`curl … | bash`) die before doing anything.
   case "$KESTREL_REPO" in
-    ""|"blackfoxxx/kestrel"|*"<"*|*">"*)
+    ""|*"<"*|*">"*|*OWNER/REPO*|*your-user/your-repo*)
       die "no repository configured.
   Pass it once:   ... | bash -s -- --repo blackfoxxx/kestrel
   Or set KESTREL_REPO=blackfoxxx/kestrel in the environment,
