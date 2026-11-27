@@ -103,10 +103,11 @@ unauthenticated, and returned stdout. Proof was `id` plus a read of the local
 application database: an entry point with no credentials at all.
 
 **High — service account with `sudo NOPASSWD` on the VPN hub.**
-The shell above reached an internal host running the VPN hub; its unprivileged
-service account could run `/bin/cat` as root. That is a file-read primitive over
-the whole filesystem — including the root SSH key and `/etc/shadow` — so a web
-shell on one host became root on the hop that every peer trusts.
+Reached through an unauthenticated command injection in the hub's management
+service, an unprivileged service account could run `/bin/cat` as root: a
+file-read primitive over the whole filesystem, including the root SSH key and
+`/etc/shadow`. A command injection on one host became root on the hop that every
+peer trusts.
 
 **High — credentials harvested from shared hosting.**
 From the same low-privilege shell, credentials in co-hosted tenants' `config.php`
